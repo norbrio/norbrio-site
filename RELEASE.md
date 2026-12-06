@@ -23,3 +23,6 @@ Target rhythm: a new product or an update about every two weeks.
 
 ## 3. Publish
 Commit and push to `main`. GitHub Pages publishes `dist/` automatically.
+
+## Opening sales for a product
+Set `"sales_open": true` in src/products.json only after the final build passes the release checklist (public key set, licence test in Revit, no Persian/Iran content). Until then the buy buttons show "Coming soon" and paddle.js is not loaded.

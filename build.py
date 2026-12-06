@@ -61,7 +61,7 @@ def page(title, body, desc="", script=""):
 
 def buy_button(p, plan):
     pid = p.get("paddle", {}).get(plan)
-    if SITE.get("paddle_token") and pid:
+    if SITE.get("paddle_token") and pid and p.get("sales_open"):
         return f'<button class="btn primary buy" type="button" data-price="{pid}">Buy {plan}</button>'
     return '<span class="btn soon" aria-disabled="true">Coming soon</span>'
 
@@ -77,10 +77,10 @@ def plans(p):
   </div>
   <p class="muted small">{p['trial_days']}-day free trial. Prices in euros, including VAT for customers in the EU; for other countries the checkout shows any sales tax that applies. Payments are processed by Paddle.com, our online reseller and Merchant of Record. By buying you accept the <a href="terms.html">Terms of Sale</a> and the <a href="eula.html">End User Licence Agreement</a>. 30-day money-back guarantee — see the <a href="refund.html">Refund Policy</a>.</p>'''
 
-def checkout_script():
+def checkout_script(p):
     """Paddle.js overlay checkout. Loaded only on product pages and only when a live token is set."""
     tok = SITE.get("paddle_token")
-    if not tok:
+    if not tok or not p.get("sales_open"):
         return ""
     return f'''<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
 <script>
@@ -126,7 +126,7 @@ def product_page(p):
   <p class="muted">We release improvements regularly. Every version is listed here; security fixes are marked. Support period: see the <a href="security.html">Security &amp; Support Policy</a>.</p>
   <div class="scroll"><table><thead><tr><th>Version</th><th>Date</th><th>Changes</th></tr></thead><tbody>{log}</tbody></table></div>
 </div></section>'''
-    return page(f"{p['name']} for Revit — Norbrio", body, p["summary"], checkout_script())
+    return page(f"{p['name']} for Revit — Norbrio", body, p["summary"], checkout_script(p))
 
 def index_page():
     cards = "".join(f'''<a class="card" href="{p['id']}.html"><h3>{E(p['name'])}</h3><p>{E(p['summary'])}</p>

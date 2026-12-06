@@ -1,0 +1,50 @@
+[
+  {
+    "id": "cadcleaner",
+    "name": "CadCleaner",
+    "status": "available",
+    "tagline": "Clean CAD clutter out of your Revit models.",
+    "summary": "Lists every imported and linked DWG in your Revit project, shows what is missing or unloaded, and removes the ones you choose, together with their leftover layers, in one undoable step.",
+    "version": "1.2.1",
+    "released": "2026-12-11",
+    "revit": "Autodesk Revit 2020–2024 and 2027 on Windows (2025–2026 in preparation)",
+    "price_month": 8,
+    "price_year": 80,
+    "trial_days": 3,
+    "professional_notice": false,
+    "features": [
+      [
+        "See every CAD file",
+        "Imports and links in one list, with type, placement (whole model or view), status (embedded, loaded, unloaded, not found), layer count, file size of links and path. Links whose file was deleted or moved show as Not found."
+      ],
+      [
+        "Delete safely",
+        "Remove one file or many at once after a confirmation. Everything runs in one Revit transaction, so a single Ctrl+Z brings it all back. Deleting a link removes all its instances and its entry in Manage Links."
+      ],
+      [
+        "Purge leftover layers, carefully",
+        "Optionally remove leftover CAD layers with the file, or later with \"Purge unused layers\", which shows the list first. Layers still used by loaded families are protected, and the option is off by default."
+      ],
+      [
+        "Find problems fast",
+        "Search, filter by imports, links or missing/unloaded files, sort by any column; missing links in red, unloaded in grey."
+      ],
+      [
+        "Report it",
+        "Export the full list to CSV for model audits, BIM coordination meetings or client reports."
+      ],
+      [
+        "Simple install and licence",
+        "Unzip and run the installer: it finds your Revit versions, needs no administrator rights and adds a \"CAD Cleaner\" ribbon tab with its own icons. 3-day free trial; licence activated offline in the License window."
+      ]
+    ],
+    "limits": "Limits of the Revit API: CAD links cannot be unloaded by an add-in, and the size of imported CAD is not available.",
+    "changelog": [
+      [
+        "1.2.1",
+        "2026-12-11",
+        "First public release. CAD file list with status and size, safe delete with one-step undo, layer purge that protects layers used by loaded families (off by default), Not found detection for deleted link files, search/filter/sort, CSV export, ribbon icons, licence window with 3-day trial."
+      ]
+    ]
+  }
+]

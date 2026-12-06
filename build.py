@@ -1,0 +1,164 @@
+#!/usr/bin/env python3
+"""Build the norbrio.eu static site from src/ into dist/.
+
+Add or update a product: edit src/products.json (new entry, new version,
+new changelog line, price), run `python3 build.py`, commit, push.
+Every page is generated, so header, footer, prices and legal links stay
+consistent across all products.
+"""
+import json, html, pathlib, shutil, re, datetime
+
+ROOT = pathlib.Path(__file__).parent
+SRC, DIST = ROOT / "src", ROOT / "dist"
+SITE = json.loads((SRC / "site.json").read_text(encoding="utf-8"))
+PRODUCTS = json.loads((SRC / "products.json").read_text(encoding="utf-8"))
+LIVE = [p for p in PRODUCTS if p.get("status") in ("available", "beta")]
+E = html.escape
+
+def euro(n):
+    return f"€{n:g}"
+
+def seller():
+    s = SITE
+    return f"{s['owner']}, self-employed (autónomo), tax ID (NIE) {s['nie']}, {s['address']}"
+
+def nav():
+    items = "".join(f'<a href="{p["id"]}.html">{E(p["name"])}</a>' for p in LIVE)
+    return f'''<header class="top"><div class="wrap">
+  <a class="logo" href="index.html" aria-label="Norbrio home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="6" fill="currentColor"/><path d="M9 23V9l14 14V9" fill="none" stroke="var(--bg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Norbrio
+  </a>
+  <nav class="main" aria-label="Main">{items}<a href="index.html#products">All products</a><a href="index.html#support">Support</a></nav>
+</div></header>'''
+
+def footer():
+    s = SITE
+    return f'''<footer><div class="wrap">
+  <div><strong style="color:var(--ink)">Norbrio</strong><br>{E(s['owner'])} (autónomo)<br>{E(s['address'])}<br>{E(s['support'])}</div>
+  <div><a href="terms.html">Terms of Sale</a><a href="refund.html">Refund Policy</a><a href="eula.html">End User Licence Agreement</a><a href="professional-use.html">Professional Use Notice</a></div>
+  <div><a href="privacy.html">Privacy Policy</a><a href="security.html">Security &amp; Support Policy</a><a href="legal-notice.html">Legal Notice (Aviso legal)</a><span>© {datetime.date.today().year} {E(s['owner'])}. Autodesk and Revit are registered trademarks of Autodesk, Inc. Norbrio is not affiliated with or endorsed by Autodesk.</span></div>
+</div></footer>'''
+
+def page(title, body, desc=""):
+    return f'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{E(title)}</title>
+<meta name="description" content="{E(desc or SITE['description'])}">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+{nav()}
+{body}
+{footer()}
+</body>
+</html>
+'''
+
+def plans(p):
+    save = round(100 - p["price_year"] / (p["price_month"] * 12) * 100)
+    return f'''<div class="plans">
+    <div class="plan"><h3>Monthly</h3><div class="price">{euro(p['price_month'])} <small>/ month</small></div>
+      <ul><li>1 licence for 1 computer</li><li>All updates while subscribed</li><li>Cancel any time</li></ul></div>
+    <div class="plan best"><span class="tag">Save {save}%</span><h3>Annual</h3><div class="price">{euro(p['price_year'])} <small>/ year</small></div>
+      <ul><li>1 licence for 1 computer</li><li>All updates while subscribed</li><li>Move the licence to a new computer</li></ul></div>
+  </div>
+  <p class="muted small">{p['trial_days']}-day free trial. Prices in euros; VAT or sales tax is added at checkout where it applies. Payments are processed by Paddle.com, our online reseller and Merchant of Record. 30-day money-back guarantee — see the <a href="refund.html">Refund Policy</a>.</p>'''
+
+def product_page(p):
+    feats = "".join(f"<div><h3>{E(a)}</h3><p>{E(b)}</p></div>" for a, b in p["features"])
+    log = "".join(f"<tr><td>{E(v)}</td><td>{E(d)}</td><td>{E(n)}</td></tr>" for v, d, n in p["changelog"])
+    beta = '<p class="box"><strong>Beta.</strong> This product is in beta: features may change and results must be checked with extra care.</p>' if p["status"] == "beta" else ""
+    prof = '<p class="box"><strong>Engineering tool.</strong> This software supports qualified professionals. Its results are not a certified design and must be checked by a competent engineer against the codes, standards and authority requirements that apply to your project. See the <a href="professional-use.html">Professional Use Notice</a>.</p>' if p.get("professional_notice") else ""
+    body = f'''<section class="hero band"><div class="wrap">
+  <div>
+    <p class="muted small">{E(p['name'])} · version {E(p['version'])}</p>
+    <h1>{E(p['tagline'])}</h1>
+    <p class="lead">{E(p['summary'])}</p>
+    <div class="cta"><a class="btn primary" href="#pricing">See pricing</a><a class="btn" href="#features">Features</a></div>
+    <p class="note">{p['trial_days']}-day free trial · {E(p['revit'])}</p>
+  </div>
+  <div class="sheet" role="img" aria-label="A Revit plan with stray CAD layers being removed">{SHEET}</div>
+</div></section>
+<section class="band" id="features"><div class="wrap">
+  <h2>What {E(p['name'])} does</h2>
+  {beta}{prof}
+  <div class="feat">{feats}</div>
+  <p class="limits">Requirements: {E(p['revit'])}. {E(p.get('limits',''))}</p>
+</div></section>
+<section class="band alt" id="pricing"><div class="wrap">
+  <h2>Pricing</h2>
+  {plans(p)}
+</div></section>
+<section class="band" id="changes"><div class="wrap">
+  <h2>Release notes</h2>
+  <p class="muted">We release improvements regularly. Every version is listed here; security fixes are marked. Support period: see the <a href="security.html">Security &amp; Support Policy</a>.</p>
+  <div class="scroll"><table><thead><tr><th>Version</th><th>Date</th><th>Changes</th></tr></thead><tbody>{log}</tbody></table></div>
+</div></section>'''
+    return page(f"{p['name']} for Revit — Norbrio", body, p["summary"])
+
+def index_page():
+    cards = "".join(f'''<a class="card" href="{p['id']}.html"><h3>{E(p['name'])}</h3><p>{E(p['summary'])}</p>
+      <p class="small"><strong>{euro(p['price_month'])}/month · {euro(p['price_year'])}/year</strong> · {p['trial_days']}-day trial{' · beta' if p['status']=='beta' else ''}</p></a>''' for p in LIVE)
+    body = f'''<section class="hero band"><div class="wrap">
+  <div>
+    <h1>Small, focused tools for Revit.</h1>
+    <p class="lead">Norbrio makes add-ins for Autodesk Revit that each solve one everyday problem well — built by MEP and BIM engineers, updated regularly, priced fairly.</p>
+    <div class="cta"><a class="btn primary" href="#products">See the tools</a><a class="btn" href="#support">Support</a></div>
+  </div>
+  <div class="sheet" role="img" aria-label="A Revit plan being cleaned up">{SHEET}</div>
+</div></section>
+<section class="band" id="products"><div class="wrap">
+  <h2>Products</h2>
+  <div class="cards">{cards}</div>
+  <p class="muted small" style="margin-top:18px">New tools are added regularly. Each one has its own free trial, monthly and annual plan.</p>
+</div></section>
+<section class="band alt" id="support"><div class="wrap">
+  <h2>Support</h2>
+  <p>Questions, licence help or a bug to report? Write to <a href="mailto:{SITE['support']}">{SITE['support']}</a>. We answer within two working days (Monday–Friday, Central European Time).</p>
+  <p class="muted">For licence moves or a new machine code, include your order number and the machine code shown in the product's License window. Security issues: see the <a href="security.html">Security &amp; Support Policy</a>.</p>
+</div></section>'''
+    return page("Norbrio — small, focused tools for Revit", body)
+
+SHEET = '''<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet">
+      <g fill="none" stroke="currentColor" stroke-width="3"><rect x="40" y="40" width="250" height="180"/><path d="M150 40v110M150 180v40M40 130h70M200 130h90"/></g>
+      <g fill="none" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="5 4"><path d="M60 60l80 60M70 200l60-50M210 60l60 50M230 200l40-40M90 90h40M240 170h30"/><circle cx="250" cy="80" r="14"/><circle cx="95" cy="175" r="10"/></g>
+      <g stroke="var(--red)" stroke-width="3" stroke-linecap="round"><path d="M300 210l34 34M334 210l-34 34"/></g>
+      <text x="40" y="30" font-family="system-ui,sans-serif" font-size="12" fill="var(--muted)">LEVEL 1 — PLAN</text>
+      <rect x="250" y="248" width="140" height="44" fill="var(--paper)" stroke="currentColor" stroke-width="2"/>
+      <text x="258" y="266" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="currentColor">Norbrio</text>
+      <text x="258" y="283" font-family="system-ui,sans-serif" font-size="11" fill="var(--muted)">Tools for Revit</text>
+    </svg>'''
+
+def legal(name, title, body):
+    upd = SITE["legal_updated"]
+    b = body.replace("{SELLER}", seller()).replace("{SUPPORT}", SITE["support"]).replace("{NIE}", SITE["nie"]).replace("{ADDRESS}", SITE["address"]).replace("{OWNER}", SITE["owner"])
+    b = b.replace("{PRODUCTS}", ", ".join(f'<a href="{p["id"]}.html">{E(p["name"])}</a>' for p in LIVE))
+    (DIST / name).write_text(page(f"{title} — Norbrio", f'<main class="legal"><h1>{E(title)}</h1><p class="meta">Last updated: {upd}</p>{b}</main>'), encoding="utf-8")
+
+def main():
+    if DIST.exists():
+        shutil.rmtree(DIST)
+    DIST.mkdir()
+    shutil.copy(SRC / "style.css", DIST / "style.css")
+    (DIST / "index.html").write_text(index_page(), encoding="utf-8")
+    for p in LIVE:
+        (DIST / f"{p['id']}.html").write_text(product_page(p), encoding="utf-8")
+    for f in sorted((SRC / "legal").glob("*.html")):
+        title = re.search(r"<!--\s*title:\s*(.*?)\s*-->", f.read_text(encoding="utf-8")).group(1)
+        legal(f.name, title, f.read_text(encoding="utf-8"))
+    if SITE.get("cname"):
+        (DIST / "CNAME").write_text(SITE["cname"] + "\n")
+    # Compliance gate: nothing Persian or Iran-related may ship (Sam's rule 7).
+    bad = re.compile(r"[؀-ۿ]|\bIran\b|Tehran|\+98|\.ir\b|fa-IR", re.I)
+    for f in DIST.rglob("*.html"):
+        m = bad.search(f.read_text(encoding="utf-8"))
+        if m:
+            raise SystemExit(f"BLOCKED: {f.name} contains forbidden text: {m.group(0)!r}")
+    print("built", len(list(DIST.iterdir())), "files")
+
+if __name__ == "__main__":
+    main()

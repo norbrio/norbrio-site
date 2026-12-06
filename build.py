@@ -75,7 +75,7 @@ def plans(p):
       <ul><li>1 licence for 1 computer</li><li>All updates while subscribed</li><li>Move the licence to a new computer</li></ul>
       {buy_button(p, "annual")}</div>
   </div>
-  <p class="muted small">{p['trial_days']}-day free trial. Prices in euros; VAT or sales tax is added at checkout where it applies. Payments are processed by Paddle.com, our online reseller and Merchant of Record. By buying you accept the <a href="terms.html">Terms of Sale</a> and the <a href="eula.html">End User Licence Agreement</a>. 30-day money-back guarantee — see the <a href="refund.html">Refund Policy</a>.</p>'''
+  <p class="muted small">{p['trial_days']}-day free trial. Prices in euros, including VAT for customers in the EU; for other countries the checkout shows any sales tax that applies. Payments are processed by Paddle.com, our online reseller and Merchant of Record. By buying you accept the <a href="terms.html">Terms of Sale</a> and the <a href="eula.html">End User Licence Agreement</a>. 30-day money-back guarantee — see the <a href="refund.html">Refund Policy</a>.</p>'''
 
 def checkout_script():
     """Paddle.js overlay checkout. Loaded only on product pages and only when a live token is set."""

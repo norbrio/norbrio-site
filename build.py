@@ -35,9 +35,9 @@ def nav():
 def footer():
     s = SITE
     return f'''<footer><div class="wrap">
-  <div><strong style="color:var(--ink)">Norbrio</strong><br>{E(s['owner'])} (autónomo)<br>{E(s['address'])}<br>{E(s['support'])}</div>
+  <div><strong style="color:var(--ink)">Norbrio</strong><br>Small, focused tools for Revit.<br>{E(s['support'])}</div>
   <div><a href="terms.html">Terms of Sale</a><a href="refund.html">Refund Policy</a><a href="eula.html">End User Licence Agreement</a><a href="professional-use.html">Professional Use Notice</a></div>
-  <div><a href="privacy.html">Privacy Policy</a><a href="security.html">Security &amp; Support Policy</a><a href="legal-notice.html">Legal Notice (Aviso legal)</a><span>© {datetime.date.today().year} {E(s['owner'])}. Autodesk and Revit are registered trademarks of Autodesk, Inc. Norbrio is not affiliated with or endorsed by Autodesk.</span></div>
+  <div><a href="privacy.html">Privacy Policy</a><a href="security.html">Security &amp; Support Policy</a><a href="legal-notice.html">Legal Notice (Aviso legal)</a><span>© {datetime.date.today().year} Norbrio. Autodesk and Revit are registered trademarks of Autodesk, Inc. Norbrio is not affiliated with or endorsed by Autodesk.</span></div>
 </div></footer>'''
 
 def page(title, body, desc=""):

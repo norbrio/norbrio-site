@@ -40,7 +40,7 @@ def footer():
   <div><a href="privacy.html">Privacy Policy</a><a href="security.html">Security &amp; Support Policy</a><a href="legal-notice.html">Legal Notice (Aviso legal)</a><span>© {datetime.date.today().year} Norbrio. Autodesk and Revit are registered trademarks of Autodesk, Inc. Norbrio is not affiliated with or endorsed by Autodesk.</span></div>
 </div></footer>'''
 
-def page(title, body, desc=""):
+def page(title, body, desc="", script=""):
     return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -54,19 +54,47 @@ def page(title, body, desc=""):
 {nav()}
 {body}
 {footer()}
+{script}
 </body>
 </html>
 '''
+
+def buy_button(p, plan):
+    pid = p.get("paddle", {}).get(plan)
+    if SITE.get("paddle_token") and pid:
+        return f'<button class="btn primary buy" type="button" data-price="{pid}">Buy {plan}</button>'
+    return '<span class="btn soon" aria-disabled="true">Coming soon</span>'
 
 def plans(p):
     save = round(100 - p["price_year"] / (p["price_month"] * 12) * 100)
     return f'''<div class="plans">
     <div class="plan"><h3>Monthly</h3><div class="price">{euro(p['price_month'])} <small>/ month</small></div>
-      <ul><li>1 licence for 1 computer</li><li>All updates while subscribed</li><li>Cancel any time</li></ul></div>
+      <ul><li>1 licence for 1 computer</li><li>All updates while subscribed</li><li>Cancel any time</li></ul>
+      {buy_button(p, "monthly")}</div>
     <div class="plan best"><span class="tag">Save {save}%</span><h3>Annual</h3><div class="price">{euro(p['price_year'])} <small>/ year</small></div>
-      <ul><li>1 licence for 1 computer</li><li>All updates while subscribed</li><li>Move the licence to a new computer</li></ul></div>
+      <ul><li>1 licence for 1 computer</li><li>All updates while subscribed</li><li>Move the licence to a new computer</li></ul>
+      {buy_button(p, "annual")}</div>
   </div>
-  <p class="muted small">{p['trial_days']}-day free trial. Prices in euros; VAT or sales tax is added at checkout where it applies. Payments are processed by Paddle.com, our online reseller and Merchant of Record. 30-day money-back guarantee — see the <a href="refund.html">Refund Policy</a>.</p>'''
+  <p class="muted small">{p['trial_days']}-day free trial. Prices in euros; VAT or sales tax is added at checkout where it applies. Payments are processed by Paddle.com, our online reseller and Merchant of Record. By buying you accept the <a href="terms.html">Terms of Sale</a> and the <a href="eula.html">End User Licence Agreement</a>. 30-day money-back guarantee — see the <a href="refund.html">Refund Policy</a>.</p>'''
+
+def checkout_script():
+    """Paddle.js overlay checkout. Loaded only on product pages and only when a live token is set."""
+    tok = SITE.get("paddle_token")
+    if not tok:
+        return ""
+    return f'''<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+<script>
+Paddle.Initialize({{ token: "{tok}" }});
+document.querySelectorAll("button.buy").forEach(function (b) {{
+  b.addEventListener("click", function () {{
+    Paddle.Checkout.open({{
+      items: [{{ priceId: b.dataset.price, quantity: 1 }}],
+      settings: {{ displayMode: "overlay", theme: "light", locale: "en", allowLogout: true,
+                   successUrl: "https://{SITE['cname']}/thank-you.html" }}
+    }});
+  }});
+}});
+</script>'''
 
 def product_page(p):
     feats = "".join(f"<div><h3>{E(a)}</h3><p>{E(b)}</p></div>" for a, b in p["features"])
@@ -98,7 +126,7 @@ def product_page(p):
   <p class="muted">We release improvements regularly. Every version is listed here; security fixes are marked. Support period: see the <a href="security.html">Security &amp; Support Policy</a>.</p>
   <div class="scroll"><table><thead><tr><th>Version</th><th>Date</th><th>Changes</th></tr></thead><tbody>{log}</tbody></table></div>
 </div></section>'''
-    return page(f"{p['name']} for Revit — Norbrio", body, p["summary"])
+    return page(f"{p['name']} for Revit — Norbrio", body, p["summary"], checkout_script())
 
 def index_page():
     cards = "".join(f'''<a class="card" href="{p['id']}.html"><h3>{E(p['name'])}</h3><p>{E(p['summary'])}</p>
@@ -133,6 +161,16 @@ SHEET = '''<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet">
       <text x="258" y="283" font-family="system-ui,sans-serif" font-size="11" fill="var(--muted)">Tools for Revit</text>
     </svg>'''
 
+def thank_you_page():
+    body = f'''<main class="legal"><h1>Thank you for your order</h1>
+<p class="lead">Your payment was received by Paddle.com, our reseller. You will get a receipt from Paddle by e-mail.</p>
+<h2>What happens next</h2>
+<ol><li>Within one working day we e-mail your <strong>licence key</strong> and the <strong>download link</strong> from <a href="mailto:license@norbrio.eu">license@norbrio.eu</a> to the address you used at checkout. Please check your spam folder.</li>
+<li>Install the add-in, start Revit, open the product's <strong>License</strong> window and paste the key.</li>
+<li>Your subscription renews automatically. You can cancel or change it any time from the link in your Paddle receipt.</li></ol>
+<p>Questions? Write to <a href="mailto:{SITE['support']}">{SITE['support']}</a> with your order number.</p></main>'''
+    return page("Thank you — Norbrio", body)
+
 def legal(name, title, body):
     upd = SITE["legal_updated"]
     b = body.replace("{SELLER}", seller()).replace("{SUPPORT}", SITE["support"]).replace("{NIE}", SITE["nie"]).replace("{ADDRESS}", SITE["address"]).replace("{OWNER}", SITE["owner"])
@@ -147,6 +185,7 @@ def main():
     (DIST / "index.html").write_text(index_page(), encoding="utf-8")
     for p in LIVE:
         (DIST / f"{p['id']}.html").write_text(product_page(p), encoding="utf-8")
+    (DIST / "thank-you.html").write_text(thank_you_page(), encoding="utf-8")
     for f in sorted((SRC / "legal").glob("*.html")):
         title = re.search(r"<!--\s*title:\s*(.*?)\s*-->", f.read_text(encoding="utf-8")).group(1)
         legal(f.name, title, f.read_text(encoding="utf-8"))

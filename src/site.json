@@ -5,5 +5,6 @@
   "support": "support@norbrio.eu",
   "description": "Norbrio makes small, focused add-ins for Autodesk Revit.",
   "legal_updated": "6 December 2026",
-  "cname": "norbrio.eu"
+  "cname": "norbrio.eu",
+  "paddle_token": ""
 }

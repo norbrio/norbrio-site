@@ -45,6 +45,10 @@
         "2026-12-11",
         "First public release. CAD file list with status and size, safe delete with one-step undo, layer purge that protects layers used by loaded families (off by default), Not found detection for deleted link files, search/filter/sort, CSV export, ribbon icons, licence window with 3-day trial."
       ]
-    ]
+    ],
+    "paddle": {
+      "monthly": "pri_01m95arxqh30typyb3kvtd99p3",
+      "annual": "pri_01m95ashe1j9xw46jcjv1hzyq8"
+    }
   }
 ]

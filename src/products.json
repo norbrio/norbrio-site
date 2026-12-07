@@ -5,7 +5,7 @@
     "status": "available",
     "tagline": "Clean CAD clutter out of your Revit models.",
     "summary": "Lists every imported and linked DWG in your Revit project, shows what is missing or unloaded, and removes the ones you choose, together with their leftover layers, in one undoable step.",
-    "version": "1.7.3",
+    "version": "1.7.4",
     "released": "2026-12-07",
     "revit": "Autodesk Revit 2020–2024 and 2027 on Windows (2025–2026 in preparation)",
     "price_month": 8,
@@ -41,7 +41,7 @@
     "limits": "Limits of the Revit API: CAD links cannot be unloaded by an add-in, and the size of imported CAD is not available.",
     "changelog": [
       [
-        "1.7.3",
+        "1.7.4",
         "2026-12-07",
         "First public release. CAD file list with status and size, safe delete with one-step undo, layer purge that protects layers used by loaded families (off by default), Not found detection for deleted link files, search/filter/sort, CSV export, CAD in Links (read-only list of CAD files inside linked Revit models), MSI installer with licence agreement, licence keys bound to one computer, 3-day free trial."
       ]
@@ -50,6 +50,11 @@
       "monthly": "pri_01m95arxqh30typyb3kvtd99p3",
       "annual": "pri_01m95ashe1j9xw46jcjv1hzyq8"
     },
-    "sales_open": false
+    "sales_open": false,
+    "download": {
+      "file": "downloads/CadCleaner-1.7.4.msi",
+      "size_kb": 564,
+      "sha256": "c9361a70ed72a8dbe120a974f6b043d054719d95e6ad80a3e6fcc2adf7116034"
+    }
   }
 ]

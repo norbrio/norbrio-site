@@ -77,6 +77,13 @@ def plans(p):
   </div>
   <p class="muted small">{p['trial_days']}-day free trial. Prices in euros, including VAT for customers in the EU; for other countries the checkout shows any sales tax that applies. Payments are processed by Paddle.com, our online reseller and Merchant of Record. By buying you accept the <a href="terms.html">Terms of Sale</a> and the <a href="eula.html">End User Licence Agreement</a>. 30-day money-back guarantee — see the <a href="refund.html">Refund Policy</a>.</p>'''
 
+def download_block(p):
+    d = p.get("download")
+    if not d or not p.get("sales_open"):
+        return ""
+    return f'''<p class="dl"><a class="btn" href="{d['file']}" download>Download free trial (MSI, {d['size_kb']} KB)</a></p>
+  <p class="muted small">Version {E(p['version'])} for Windows. Includes a {p['trial_days']}-day free trial; by installing you accept the <a href="eula.html">End User Licence Agreement</a>. The installer is new, so Windows SmartScreen may show "Windows protected your PC": click <em>More info</em> → <em>Run anyway</em>. SHA-256: <code style="word-break:break-all">{d['sha256']}</code></p>'''
+
 def checkout_script(p):
     """Paddle.js overlay checkout. Loaded only on product pages and only when a live token is set."""
     tok = SITE.get("paddle_token")
@@ -120,6 +127,7 @@ def product_page(p):
 <section class="band alt" id="pricing"><div class="wrap">
   <h2>Pricing</h2>
   {plans(p)}
+  {download_block(p)}
 </div></section>
 <section class="band" id="changes"><div class="wrap">
   <h2>Release notes</h2>
@@ -182,6 +190,8 @@ def main():
         shutil.rmtree(DIST)
     DIST.mkdir()
     shutil.copy(SRC / "style.css", DIST / "style.css")
+    if (SRC / "downloads").exists():
+        shutil.copytree(SRC / "downloads", DIST / "downloads")
     (DIST / "index.html").write_text(index_page(), encoding="utf-8")
     for p in LIVE:
         (DIST / f"{p['id']}.html").write_text(product_page(p), encoding="utf-8")

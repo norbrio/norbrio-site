@@ -208,6 +208,20 @@ def main():
         m = bad.search(f.read_text(encoding="utf-8"))
         if m:
             raise SystemExit(f"BLOCKED: {f.name} contains forbidden text: {m.group(0)!r}")
+    if SITE.get("private"):
+        # Private mode (Sam, 9 Dec 2026): publish nothing but a blank holding page until launch.
+        # The full site is still built above so the checks run; it is just not published.
+        shutil.rmtree(DIST)
+        DIST.mkdir()
+        hold = ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
+                '<meta name="robots" content="noindex, nofollow"><title>norbrio.eu</title></head>'
+                '<body style="font-family:sans-serif;color:#777;text-align:center;margin-top:20vh">Coming soon.</body></html>')
+        (DIST / "index.html").write_text(hold, encoding="utf-8")
+        (DIST / "404.html").write_text(hold, encoding="utf-8")
+        (DIST / "robots.txt").write_text("User-agent: *\nDisallow: /\n")
+        if SITE.get("cname"):
+            (DIST / "CNAME").write_text(SITE["cname"] + "\n")
+        print("PRIVATE MODE: published a holding page only")
     print("built", len(list(DIST.iterdir())), "files")
 
 if __name__ == "__main__":

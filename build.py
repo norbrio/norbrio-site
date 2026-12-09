@@ -48,6 +48,7 @@ def page(title, body, desc="", script=""):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{E(title)}</title>
 <meta name="description" content="{E(desc or SITE['description'])}">
+{'<meta name="robots" content="noindex, nofollow">' if SITE.get("noindex") else ''}
 <link rel="stylesheet" href="style.css">
 </head>
 <body>

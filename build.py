@@ -221,6 +221,22 @@ def main():
         (DIST / "robots.txt").write_text("User-agent: *\nDisallow: /\n")
         if SITE.get("cname"):
             (DIST / "CNAME").write_text(SITE["cname"] + "\n")
+        tc = SITE.get("test_checkout")
+        if tc and SITE.get("paddle_token"):
+            # Temporary unlisted page for the end-to-end licence test (Sam, 12 Dec 2026). Remove after the test.
+            (DIST / f"{tc['path']}.html").write_text(f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checkout</title><script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script></head>
+<body style="font:16px/1.5 system-ui,sans-serif;max-width:34rem;margin:3rem auto;padding:0 1rem">
+<p id="s">Opening the secure checkout...</p><button onclick="go()">Open checkout</button>
+<script>
+Paddle.Initialize({{token:"{SITE['paddle_token']}",eventCallback:function(e){{
+ if(e.name==="checkout.completed"&&e.data&&e.data.transaction_id){{
+  document.getElementById("s").textContent="Paid. Order: "+e.data.transaction_id;}}}}}});
+function go(){{Paddle.Checkout.open({{items:[{{priceId:"{tc['price']}",quantity:1}}],settings:{{displayMode:"overlay"}}}});}}
+go();
+</script></body></html>''', encoding="utf-8")
+            print("PRIVATE MODE: + temporary test checkout page")
         print("PRIVATE MODE: published a holding page only")
     print("built", len(list(DIST.iterdir())), "files")
 

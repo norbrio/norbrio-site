@@ -92,13 +92,17 @@ def checkout_script(p):
         return ""
     return f'''<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
 <script>
-Paddle.Initialize({{ token: "{tok}" }});
+Paddle.Initialize({{ token: "{tok}", eventCallback: function (e) {{
+  // after payment go straight to self-service activation with the order number filled in
+  if (e.name === "checkout.completed" && e.data && e.data.transaction_id) {{
+    setTimeout(function () {{ location.href = "https://license.norbrio.eu/activate?order=" + encodeURIComponent(e.data.transaction_id); }}, 2500);
+  }}
+}} }});
 document.querySelectorAll("button.buy").forEach(function (b) {{
   b.addEventListener("click", function () {{
     Paddle.Checkout.open({{
       items: [{{ priceId: b.dataset.price, quantity: 1 }}],
-      settings: {{ displayMode: "overlay", theme: "light", locale: "en", allowLogout: true,
-                   successUrl: "https://{SITE['cname']}/thank-you.html" }}
+      settings: {{ displayMode: "overlay", theme: "light", locale: "en", allowLogout: true }}
     }});
   }});
 }});
@@ -174,8 +178,9 @@ def thank_you_page():
     body = f'''<main class="legal"><h1>Thank you for your order</h1>
 <p class="lead">Your payment was received by Paddle.com, our reseller. You will get a receipt from Paddle by e-mail.</p>
 <h2>What happens next</h2>
-<ol><li>Within one working day we e-mail your <strong>licence key</strong> and the <strong>download link</strong> from <a href="mailto:license@norbrio.eu">license@norbrio.eu</a> to the address you used at checkout. Please check your spam folder.</li>
-<li>Install the add-in, start Revit, open the product's <strong>License</strong> window and paste the key.</li>
+<ol><li>Install the add-in, start Revit and open the product's <strong>License</strong> window. Copy your <strong>machine code</strong>.</li>
+<li>Open <a href="https://license.norbrio.eu/activate">license.norbrio.eu/activate</a>, enter your order number (in your Paddle receipt), the e-mail you used at checkout and the machine code. Your <strong>licence key</strong> is shown at once and e-mailed to you from <a href="mailto:license@norbrio.eu">license@norbrio.eu</a>.</li>
+<li>Paste the key into the License window and click Activate.</li>
 <li>Your subscription renews automatically. You can cancel or change it any time from the link in your Paddle receipt.</li></ol>
 <p>Questions? Write to <a href="mailto:{SITE['support']}">{SITE['support']}</a> with your order number.</p></main>'''
     return page("Thank you — Norbrio", body)

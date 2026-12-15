@@ -108,6 +108,16 @@ document.querySelectorAll("button.buy").forEach(function (b) {{
 }});
 </script>'''
 
+def guide_block(p):
+    """Getting-started steps and optional screenshots (products.json: guide, screenshots)."""
+    g = p.get("guide") or []
+    if not g:
+        return ""
+    steps = "".join(f"<li><strong>{E(a)}.</strong> {E(b)}</li>" for a, b in g)
+    shots = "".join(f'<figure><img src="{E(f)}" alt="{E(c)}" loading="lazy" style="max-width:100%;border:1px solid #ddd;border-radius:6px"><figcaption class="muted small">{E(c)}</figcaption></figure>'
+                    for f, c in (p.get("screenshots") or []))
+    return f'<h2 id="guide">Getting started</h2><ol class="guide">{steps}</ol>{shots}'
+
 def product_page(p):
     feats = "".join(f"<div><h3>{E(a)}</h3><p>{E(b)}</p></div>" for a, b in p["features"])
     log = "".join(f"<tr><td>{E(v)}</td><td>{E(d)}</td><td>{E(n)}</td></tr>" for v, d, n in p["changelog"])
@@ -128,6 +138,7 @@ def product_page(p):
   {beta}{prof}
   <div class="feat">{feats}</div>
   <p class="limits">Requirements: {E(p['revit'])}. {E(p.get('limits',''))}</p>
+  {guide_block(p)}
 </div></section>
 <section class="band alt" id="pricing"><div class="wrap">
   <h2>Pricing</h2>
@@ -196,6 +207,8 @@ def main():
         shutil.rmtree(DIST)
     DIST.mkdir()
     shutil.copy(SRC / "style.css", DIST / "style.css")
+    if (SRC / "img").exists():
+        shutil.copytree(SRC / "img", DIST / "img")
     if (SRC / "downloads").exists():
         shutil.copytree(SRC / "downloads", DIST / "downloads")
     (DIST / "index.html").write_text(index_page(), encoding="utf-8")

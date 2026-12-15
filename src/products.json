@@ -50,7 +50,7 @@
       "monthly": "pri_01m95arxqh30typyb3kvtd99p3",
       "annual": "pri_01m95ashe1j9xw46jcjv1hzyq8"
     },
-    "sales_open": false,
+    "sales_open": true,
     "download": {
       "file": "downloads/CadCleaner-1.7.4.msi",
       "size_kb": 564,

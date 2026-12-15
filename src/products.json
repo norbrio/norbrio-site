@@ -35,7 +35,7 @@
       ],
       [
         "Simple install and licence",
-        "Unzip and run the installer: it finds your Revit versions, needs no administrator rights and adds a \"CAD Cleaner\" ribbon tab with its own icons. 3-day free trial; licence activated offline in the License window."
+        "Unzip and run the installer: it finds your Revit versions, needs no administrator rights and adds a \"CAD Cleaner\" ribbon tab with its own icons. 3-day free trial; after purchase, get your key online in a minute and paste it into the License window."
       ]
     ],
     "limits": "Limits of the Revit API: CAD links cannot be unloaded by an add-in, and the size of imported CAD is not available.",
@@ -55,6 +55,33 @@
       "file": "downloads/CadCleaner-1.7.4.msi",
       "size_kb": 564,
       "sha256": "c9361a70ed72a8dbe120a974f6b043d054719d95e6ad80a3e6fcc2adf7116034"
-    }
+    },
+    "guide": [
+      [
+        "Install",
+        "Download the installer and run it. It finds your Revit versions, needs no administrator rights and adds a \"CAD Cleaner\" tab to the Revit ribbon. Restart Revit if it was open."
+      ],
+      [
+        "See what is in the model",
+        "Open your project, go to the CAD Cleaner tab and open the CAD Files window. Every imported and linked DWG is listed with its type, placement, status, layer count and path."
+      ],
+      [
+        "Find the clutter",
+        "Search, or filter by imports, links or missing and unloaded files. Missing links are shown in red, unloaded ones in grey. Sort by any column."
+      ],
+      [
+        "Remove what you do not need",
+        "Select one or more files and delete them. You are asked to confirm first, and everything runs in one Revit transaction: one Ctrl+Z brings it all back. Tick the leftover-layers option only if you also want their CAD layers removed."
+      ],
+      [
+        "Purge and report",
+        "Use \"Purge unused layers\" to review and remove leftover CAD layers later; layers used by loaded families are protected. Export the list to CSV for audits or coordination meetings."
+      ],
+      [
+        "Activate your licence",
+        "The first 3 days are a free trial. After buying, copy the machine code from the License window, enter it with your order number and checkout e-mail at license.norbrio.eu/activate, then paste the key into the License window."
+      ]
+    ],
+    "screenshots": []
   }
 ]

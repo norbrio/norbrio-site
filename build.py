@@ -92,17 +92,31 @@ def checkout_script(p):
         return ""
     return f'''<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
 <script>
-Paddle.Initialize({{ token: "{tok}" }});
+Paddle.Initialize({{ token: "{tok}", eventCallback: function (e) {{
+  // after payment go straight to self-service activation with the order number filled in
+  if (e.name === "checkout.completed" && e.data && e.data.transaction_id) {{
+    setTimeout(function () {{ location.href = "https://license.norbrio.eu/activate?order=" + encodeURIComponent(e.data.transaction_id); }}, 2500);
+  }}
+}} }});
 document.querySelectorAll("button.buy").forEach(function (b) {{
   b.addEventListener("click", function () {{
     Paddle.Checkout.open({{
       items: [{{ priceId: b.dataset.price, quantity: 1 }}],
-      settings: {{ displayMode: "overlay", theme: "light", locale: "en", allowLogout: true,
-                   successUrl: "https://{SITE['cname']}/thank-you.html" }}
+      settings: {{ displayMode: "overlay", theme: "light", locale: "en", allowLogout: true }}
     }});
   }});
 }});
 </script>'''
+
+def guide_block(p):
+    """Getting-started steps and optional screenshots (products.json: guide, screenshots)."""
+    g = p.get("guide") or []
+    if not g:
+        return ""
+    steps = "".join(f"<li><strong>{E(a)}.</strong> {E(b)}</li>" for a, b in g)
+    shots = "".join(f'<figure><img src="{E(f)}" alt="{E(c)}" loading="lazy" style="max-width:100%;border:1px solid #ddd;border-radius:6px"><figcaption class="muted small">{E(c)}</figcaption></figure>'
+                    for f, c in (p.get("screenshots") or []))
+    return f'<h2 id="guide">Getting started</h2><ol class="guide">{steps}</ol>{shots}'
 
 def product_page(p):
     feats = "".join(f"<div><h3>{E(a)}</h3><p>{E(b)}</p></div>" for a, b in p["features"])
@@ -124,6 +138,7 @@ def product_page(p):
   {beta}{prof}
   <div class="feat">{feats}</div>
   <p class="limits">Requirements: {E(p['revit'])}. {E(p.get('limits',''))}</p>
+  {guide_block(p)}
 </div></section>
 <section class="band alt" id="pricing"><div class="wrap">
   <h2>Pricing</h2>
@@ -174,8 +189,9 @@ def thank_you_page():
     body = f'''<main class="legal"><h1>Thank you for your order</h1>
 <p class="lead">Your payment was received by Paddle.com, our reseller. You will get a receipt from Paddle by e-mail.</p>
 <h2>What happens next</h2>
-<ol><li>Within one working day we e-mail your <strong>licence key</strong> and the <strong>download link</strong> from <a href="mailto:license@norbrio.eu">license@norbrio.eu</a> to the address you used at checkout. Please check your spam folder.</li>
-<li>Install the add-in, start Revit, open the product's <strong>License</strong> window and paste the key.</li>
+<ol><li>Install the add-in, start Revit and open the product's <strong>License</strong> window. Copy your <strong>machine code</strong>.</li>
+<li>Open <a href="https://license.norbrio.eu/activate">license.norbrio.eu/activate</a>, enter your order number (in your Paddle receipt), the e-mail you used at checkout and the machine code. Your <strong>licence key</strong> is shown at once and e-mailed to you from <a href="mailto:license@norbrio.eu">license@norbrio.eu</a>.</li>
+<li>Paste the key into the License window and click Activate.</li>
 <li>Your subscription renews automatically. You can cancel or change it any time from the link in your Paddle receipt.</li></ol>
 <p>Questions? Write to <a href="mailto:{SITE['support']}">{SITE['support']}</a> with your order number.</p></main>'''
     return page("Thank you — Norbrio", body)
@@ -191,6 +207,8 @@ def main():
         shutil.rmtree(DIST)
     DIST.mkdir()
     shutil.copy(SRC / "style.css", DIST / "style.css")
+    if (SRC / "img").exists():
+        shutil.copytree(SRC / "img", DIST / "img")
     if (SRC / "downloads").exists():
         shutil.copytree(SRC / "downloads", DIST / "downloads")
     (DIST / "index.html").write_text(index_page(), encoding="utf-8")

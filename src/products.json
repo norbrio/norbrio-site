@@ -113,13 +113,12 @@
     "accent": "#1f6fd1",
     "icon": "thermo",
     "eta": "Early 2027",
-    "tagline": "HVAC space loads, straight from your AutoCAD drawings.",
-    "summary": "Define rooms and zones on your AutoCAD plans, give them constructions and internal gains, and send them to your load calculation software as gbXML — without retyping the building.",
+    "tagline": "HVAC heating and cooling loads, right inside AutoCAD.",
+    "summary": "Pick rooms on your AutoCAD plans, add walls, windows and internal gains, and get room-by-room heating and cooling loads — or export them as gbXML to your load software.",
     "points": [
-      "Spaces and zones picked from your plans",
-      "Constructions, people, lighting and equipment per space",
-      "Checked gbXML export for load calculation software",
-      "Built by MEP engineers for everyday HVAC design"
+      "Rooms and zones straight from your drawings",
+      "Constructions, people, lighting and equipment per room",
+      "Room-by-room loads and gbXML export"
     ]
   }
 ]

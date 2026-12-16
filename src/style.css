@@ -113,3 +113,4 @@ td,th{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;verti
 .ticks li::before{content:"";position:absolute;left:4px;top:15px;width:12px;height:7px;border-left:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(-45deg)}
 ol.guide{padding-left:1.3em}ol.guide li{margin:.5em 0}
 @media(max-width:520px){nav.main{gap:12px;font-size:14px}.nav-account{padding:4px 10px!important}.pcard{padding:18px}}
+.renew-note{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:18px 0 8px}

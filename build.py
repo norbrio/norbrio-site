@@ -102,12 +102,13 @@ def plans(p):
     save = round(100 - p["price_year"] / (p["price_month"] * 12) * 100)
     return f'''<div class="plans">
     <div class="plan"><h3>Monthly</h3><div class="price">{euro(p['price_month'])} <small>/ month</small></div>
-      <ul><li>1 licence for 1 computer</li><li>All updates while subscribed</li><li>Cancel any time</li></ul>
+      <ul><li>1 licence for 1 computer</li><li>All updates while subscribed</li><li>Renews every month &mdash; cancel any time in one click</li></ul>
       {buy_button(p, "monthly")}</div>
     <div class="plan best"><span class="tag">Save {save}%</span><h3>Annual</h3><div class="price">{euro(p['price_year'])} <small>/ year</small></div>
-      <ul><li>1 licence for 1 computer</li><li>All updates while subscribed</li><li>Move the licence to a new computer</li></ul>
+      <ul><li>1 licence for 1 computer</li><li>All updates while subscribed</li><li>Move the licence to a new computer</li><li>Renews every year &mdash; cancel any time in one click</li></ul>
       {buy_button(p, "annual")}</div>
   </div>
+  <p class="renew-note small"><strong>How renewal works:</strong> your subscription renews automatically at the same price until you cancel, and the new key is picked up by the add-in on its own. To cancel, open <a href="{ACCOUNT_URL}">My account</a> and click <strong>Manage subscription</strong>. You keep using the add-in until the end of the period you paid for.</p>
   <p class="muted small">{p['trial_days']}-day free trial. Prices in euros, including VAT for customers in the EU; for other countries the checkout shows any sales tax that applies. Payments are processed by Paddle.com, our online reseller and Merchant of Record. By buying you accept the <a href="terms.html">Terms of Sale</a> and the <a href="eula.html">End User Licence Agreement</a>. 30-day money-back guarantee — see the <a href="refund.html">Refund Policy</a>.</p>'''
 
 def download_block(p):

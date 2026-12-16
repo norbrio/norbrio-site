@@ -83,7 +83,15 @@ def download_block(p):
     if not d or not p.get("sales_open"):
         return ""
     return f'''<p class="dl"><a class="btn" href="{d['file']}" download>Download free trial (MSI, {d['size_kb']} KB)</a></p>
-  <p class="muted small">Version {E(p['version'])} for Windows. Includes a {p['trial_days']}-day free trial; by installing you accept the <a href="eula.html">End User Licence Agreement</a>. The installer is new, so Windows SmartScreen may show "Windows protected your PC": click <em>More info</em> → <em>Run anyway</em>. SHA-256: <code style="word-break:break-all">{d['sha256']}</code></p>'''
+  <p class="muted small">Version {E(p['version'])} for Windows. Includes a {p['trial_days']}-day free trial; by installing you accept the <a href="eula.html">End User Licence Agreement</a>.</p>
+  <div class="install-tip small">
+    <strong>Installing for the first time?</strong> Norbrio is a small, new publisher, so Windows and Revit ask you to confirm once:
+    <ol>
+      <li>If Windows shows <em>"Windows protected your PC"</em>, click <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
+      <li>When Revit starts and asks about the add-in, click <strong>Always Load</strong>. It will not ask again.</li>
+    </ol>
+    <details><summary>Check the download (optional)</summary>SHA-256: <code style="word-break:break-all">{d['sha256']}</code></details>
+  </div>'''
 
 def checkout_script(p):
     """Paddle.js overlay checkout. Loaded only on product pages and only when a live token is set."""

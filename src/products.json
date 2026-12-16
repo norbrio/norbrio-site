@@ -59,7 +59,7 @@
     "guide": [
       [
         "Install",
-        "Download the installer and run it. It finds your Revit versions, needs no administrator rights and adds a \"CAD Cleaner\" tab to the Revit ribbon. Restart Revit if it was open."
+        "Download the installer and run it. It finds your Revit versions, needs no administrator rights and adds a \"CAD Cleaner\" tab to the Revit ribbon. Restart Revit if it was open; if Revit asks about the add-in, click \"Always Load\"."
       ],
       [
         "See what is in the model",

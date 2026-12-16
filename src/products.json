@@ -81,7 +81,24 @@
         "The first 3 days are a free trial. After buying, copy the machine code from the License window, enter it with your order number and checkout e-mail at license.norbrio.eu/activate, then paste the key into the License window."
       ]
     ],
-    "screenshots": [],
+    "screenshots": [
+      [
+        "img/cadcleaner-files.jpg",
+        "Every imported and linked CAD file in one list: status, where it is placed, views and sheets, layers, size and extra copies."
+      ],
+      [
+        "img/cadcleaner-purge.jpg",
+        "Purge CAD finds leftover layers that nothing uses and says why each one is unused. Untick anything you want to keep."
+      ],
+      [
+        "img/cadcleaner-links.jpg",
+        "Links: reload, relink or let the add-in find missing files in a folder."
+      ],
+      [
+        "img/cadcleaner-ribbon.png",
+        "Everything sits on one CAD Cleaner tab in the Revit ribbon."
+      ]
+    ],
     "platform": "Revit",
     "category": "Model health",
     "accent": "#d2302c",

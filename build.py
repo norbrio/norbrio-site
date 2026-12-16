@@ -150,9 +150,10 @@ def guide_block(p):
     if not g:
         return ""
     steps = "".join(f"<li><strong>{E(a)}.</strong> {E(b)}</li>" for a, b in g)
-    shots = "".join(f'<figure><img src="{E(f)}" alt="{E(c)}" loading="lazy" style="max-width:100%;border:1px solid #ddd;border-radius:6px"><figcaption class="muted small">{E(c)}</figcaption></figure>'
+    shots = "".join(f'<figure><a href="{E(f)}" target="_blank" rel="noopener"><img src="{E(f)}" alt="{E(c)}" loading="lazy"></a><figcaption>{E(c)}</figcaption></figure>'
                     for f, c in (p.get("screenshots") or []))
-    return f'<h2 id="guide">Getting started</h2><ol class="guide">{steps}</ol>{shots}'
+    gallery = f'<h2 id="screenshots">Screenshots</h2><div class="shots">{shots}</div>' if shots else ""
+    return f'{gallery}<h2 id="guide">Getting started</h2><ol class="guide">{steps}</ol>'
 
 def product_page(p):
     feats = "".join(f"<div><h3>{E(a)}</h3><p>{E(b)}</p></div>" for a, b in p["features"])

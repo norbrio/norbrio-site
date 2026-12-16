@@ -114,3 +114,9 @@ td,th{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;verti
 ol.guide{padding-left:1.3em}ol.guide li{margin:.5em 0}
 @media(max-width:520px){nav.main{gap:12px;font-size:14px}.nav-account{padding:4px 10px!important}.pcard{padding:18px}}
 .renew-note{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:18px 0 8px}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;margin:18px 0 8px}
+.shots figure{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.shots figure:first-child{grid-column:1/-1}
+.shots img{display:block;width:100%;height:auto;border-bottom:1px solid var(--line)}
+.shots figcaption{font-size:14px;color:var(--muted);padding:10px 14px}
+.shots img[src$=".png"]{width:auto;max-width:100%;margin:12px auto;border-bottom:0}

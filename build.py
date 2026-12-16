@@ -35,7 +35,7 @@ def status_pill(p, eta=True):
 
 def product_card(p):
     if p.get("status") == "coming_soon":
-        foot = (f'<span class="card-price">Expected {E(p.get("eta","soon")).lower()}</span>'
+        foot = (f'<span class="card-price">Expected {E(p.get("eta","soon"))}</span>'
                 f'<span class="card-cta">Get notified &rarr;</span>')
     else:
         foot = (f'<span class="card-price">from {euro(p["price_month"])}/month · {p["trial_days"]}-day free trial</span>'

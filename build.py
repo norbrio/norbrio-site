@@ -13,6 +13,38 @@ SRC, DIST = ROOT / "src", ROOT / "dist"
 SITE = json.loads((SRC / "site.json").read_text(encoding="utf-8"))
 PRODUCTS = json.loads((SRC / "products.json").read_text(encoding="utf-8"))
 LIVE = [p for p in PRODUCTS if p.get("status") in ("available", "beta")]
+SOON = [p for p in PRODUCTS if p.get("status") == "coming_soon"]
+ACCOUNT_URL = "https://license.norbrio.eu/account"
+
+ICONS = {
+    "broom": '<path d="M7 25l9-9m-2-2l9-9M12 18l-6 7h9l4-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+    "thermo": '<path d="M14 6a3 3 0 0 1 6 0v12a6 6 0 1 1-6 0z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M17 12v9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M24 9h3M24 13h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+}
+
+def icon(p):
+    return (f'<span class="picon" style="--accent:{E(p.get("accent","#16191d"))}"><svg viewBox="0 0 32 32" aria-hidden="true">'
+            f'{ICONS.get(p.get("icon"), "")}</svg></span>')
+
+def status_pill(p, eta=True):
+    st = p.get("status")
+    if st == "coming_soon":
+        return f'<span class="pill soon">Coming soon{(" · " + E(p["eta"])) if eta and p.get("eta") else ""}</span>'
+    if st == "beta":
+        return '<span class="pill beta">Beta</span>'
+    return '<span class="pill live">Available</span>'
+
+def product_card(p):
+    if p.get("status") == "coming_soon":
+        foot = (f'<span class="card-price">Expected {E(p.get("eta","soon")).lower()}</span>'
+                f'<span class="card-cta">Get notified &rarr;</span>')
+    else:
+        foot = (f'<span class="card-price">from {euro(p["price_month"])}/month · {p["trial_days"]}-day free trial</span>'
+                f'<span class="card-cta">View &rarr;</span>')
+    return f'''<a class="pcard" href="{p['id']}.html">
+      <div class="pcard-top">{icon(p)}<div><h3>{E(p['name'])}</h3><span class="chip">{E(p['platform'])} · {E(p.get('category',''))}</span></div>{status_pill(p, eta=False)}</div>
+      <p>{E(p['tagline'])}</p>
+      <div class="pcard-foot">{foot}</div></a>'''
+
 E = html.escape
 
 def euro(n):
@@ -29,15 +61,15 @@ def nav():
     <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="6" fill="currentColor"/><path d="M9 23V9l14 14V9" fill="none" stroke="var(--bg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
     Norbrio
   </a>
-  <nav class="main" aria-label="Main">{items}<a href="index.html#products">All products</a><a href="index.html#support">Support</a></nav>
+  <nav class="main" aria-label="Main"><a href="index.html#products">Products</a>{items}<a href="index.html#support">Support</a><a class="nav-account" href="{ACCOUNT_URL}">My account</a></nav>
 </div></header>'''
 
 def footer():
     s = SITE
     return f'''<footer><div class="wrap">
-  <div><strong style="color:var(--ink)">Norbrio</strong><br>Small, focused tools for Revit.<br>{E(s['support'])}</div>
+  <div><strong style="color:var(--ink)">Norbrio</strong><br>Small, focused tools for Revit and AutoCAD.<br><a href="{ACCOUNT_URL}">My account</a>{E(s['support'])}</div>
   <div><a href="terms.html">Terms of Sale</a><a href="refund.html">Refund Policy</a><a href="eula.html">End User Licence Agreement</a><a href="professional-use.html">Professional Use Notice</a></div>
-  <div><a href="privacy.html">Privacy Policy</a><a href="security.html">Security &amp; Support Policy</a><a href="legal-notice.html">Legal Notice (Aviso legal)</a><span>© {datetime.date.today().year} Norbrio. Autodesk and Revit are registered trademarks of Autodesk, Inc. Norbrio is not affiliated with or endorsed by Autodesk.</span></div>
+  <div><a href="privacy.html">Privacy Policy</a><a href="security.html">Security &amp; Support Policy</a><a href="legal-notice.html">Legal Notice (Aviso legal)</a><span>© {datetime.date.today().year} Norbrio. Autodesk, Revit and AutoCAD are registered trademarks of Autodesk, Inc. Norbrio is not affiliated with or endorsed by Autodesk.</span></div>
 </div></footer>'''
 
 def page(title, body, desc="", script=""):
@@ -86,8 +118,7 @@ def download_block(p):
   <p class="muted small">Version {E(p['version'])} for Windows. Includes a {p['trial_days']}-day free trial; by installing you accept the <a href="eula.html">End User Licence Agreement</a>.</p>
   <div class="install-tip small">&#10003; Installs in about a minute, no admin rights needed.
     <details><summary>First install: two quick clicks</summary>
-    Windows may say <em>"Windows protected your PC"</em>: click <strong>More info</strong> &rarr; <strong>Run anyway</strong>. In Revit, choose <strong>Always Load</strong> once.
-    <br><span class="muted">SHA-256: <code style="word-break:break-all">{d['sha256']}</code></span></details></div>'''
+    Windows may say <em>"Windows protected your PC"</em>: click <strong>More info</strong> &rarr; <strong>Run anyway</strong>. In Revit, choose <strong>Always Load</strong> once.</details></div>'''
 
 def checkout_script(p):
     """Paddle.js overlay checkout. Loaded only on product pages and only when a live token is set."""
@@ -129,7 +160,7 @@ def product_page(p):
     prof = '<p class="box"><strong>Engineering tool.</strong> This software supports qualified professionals. Its results are not a certified design and must be checked by a competent engineer against the codes, standards and authority requirements that apply to your project. See the <a href="professional-use.html">Professional Use Notice</a>.</p>' if p.get("professional_notice") else ""
     body = f'''<section class="hero band"><div class="wrap">
   <div>
-    <p class="muted small">{E(p['name'])} · version {E(p['version'])}</p>
+    <p class="eyebrow">{icon(p)}<span>{E(p['name'])} for {E(p['platform'])} · version {E(p['version'])}</span></p>
     <h1>{E(p['tagline'])}</h1>
     <p class="lead">{E(p['summary'])}</p>
     <div class="cta"><a class="btn primary" href="#pricing">See pricing</a><a class="btn" href="#features">Features</a></div>
@@ -154,30 +185,55 @@ def product_page(p):
   <p class="muted">We release improvements regularly. Every version is listed here; security fixes are marked. Support period: see the <a href="security.html">Security &amp; Support Policy</a>.</p>
   <div class="scroll"><table><thead><tr><th>Version</th><th>Date</th><th>Changes</th></tr></thead><tbody>{log}</tbody></table></div>
 </div></section>'''
-    return page(f"{p['name']} for Revit — Norbrio", body, p["summary"], checkout_script(p))
+    return page(f"{p['name']} for {p['platform']} — Norbrio", body, p["summary"], checkout_script(p))
 
-def index_page():
-    cards = "".join(f'''<a class="card" href="{p['id']}.html"><h3>{E(p['name'])}</h3><p>{E(p['summary'])}</p>
-      <p class="small"><strong>{euro(p['price_month'])}/month · {euro(p['price_year'])}/year</strong> · {p['trial_days']}-day trial{' · beta' if p['status']=='beta' else ''}</p></a>''' for p in LIVE)
+def soon_page(p):
+    pts = "".join(f"<li>{E(x)}</li>" for x in p.get("points", []))
+    mail = f"mailto:{SITE['support']}?subject=" + E(f"Notify me: {p['name']}") + "&amp;body=" + E(f"Please let me know when {p['name']} is available.")
     body = f'''<section class="hero band"><div class="wrap">
   <div>
-    <h1>Small, focused tools for Revit.</h1>
-    <p class="lead">Norbrio makes add-ins for Autodesk Revit that each solve one everyday problem well — built by MEP and BIM engineers, updated regularly, priced fairly.</p>
-    <div class="cta"><a class="btn primary" href="#products">See the tools</a><a class="btn" href="#support">Support</a></div>
+    <p class="eyebrow">{icon(p)}<span>{E(p['name'])} for {E(p['platform'])}</span> {status_pill(p)}</p>
+    <h1>{E(p['tagline'])}</h1>
+    <p class="lead">{E(p['summary'])}</p>
+    <div class="cta"><a class="btn primary" href="{mail}">Notify me at launch</a><a class="btn" href="index.html#products">See available tools</a></div>
+    <p class="note">One e-mail when it launches. No newsletter, no spam.</p>
+  </div>
+  <div class="soon-panel"><h3>What it will do</h3><ul class="ticks">{pts}</ul></div>
+</div></section>'''
+    return page(f"{p['name']} for {p['platform']} (coming soon) — Norbrio", body, p["summary"])
+
+def index_page():
+    cards = "".join(product_card(p) for p in LIVE + SOON)
+    body = f'''<section class="hero band"><div class="wrap">
+  <div>
+    <p class="eyebrow"><span>Tools for Autodesk Revit and AutoCAD</span></p>
+    <h1>Small tools that fix the everyday problems in your models.</h1>
+    <p class="lead">Norbrio add-ins each do one job well: cleaner Revit models, faster HVAC loads. Built by MEP and BIM engineers who use them on real projects.</p>
+    <div class="cta"><a class="btn primary" href="#products">See the tools</a><a class="btn" href="{ACCOUNT_URL}">My account</a></div>
+    <p class="note">Free trial on every tool · monthly or annual · cancel any time</p>
   </div>
   <div class="sheet" role="img" aria-label="A Revit plan being cleaned up">{SHEET}</div>
 </div></section>
 <section class="band" id="products"><div class="wrap">
   <h2>Products</h2>
-  <div class="cards">{cards}</div>
-  <p class="muted small" style="margin-top:18px">New tools are added regularly. Each one has its own free trial, monthly and annual plan.</p>
+  <p class="muted">One licence per tool, per computer. New tools are added regularly.</p>
+  <div class="pgrid">{cards}</div>
 </div></section>
-<section class="band alt" id="support"><div class="wrap">
-  <h2>Support</h2>
-  <p>Questions, licence help or a bug to report? Write to <a href="mailto:{SITE['support']}">{SITE['support']}</a>. We answer within two working days (Monday–Friday, Central European Time).</p>
-  <p class="muted">For licence moves or a new machine code, include your order number and the machine code shown in the product's License window. Security issues: see the <a href="security.html">Security &amp; Support Policy</a>.</p>
+<section class="band alt" id="why"><div class="wrap">
+  <h2>Why Norbrio</h2>
+  <div class="why">
+    <div><h3>Made by engineers</h3><p>Every tool starts from a problem we hit on our own MEP and BIM projects, and is tested on real models.</p></div>
+    <div><h3>Safe by design</h3><p>Nothing changes without a preview and a confirmation, and every change can be undone in one step.</p></div>
+    <div><h3>Fair and simple</h3><p>Low monthly or annual prices, a free trial, a 30-day money-back guarantee and a self-service licence portal.</p></div>
+    <div><h3>Your data stays yours</h3><p>The tools run on your computer. Your models never leave it. Based in the EU, GDPR-compliant.</p></div>
+  </div>
+</div></section>
+<section class="band" id="support"><div class="wrap supgrid">
+  <div><h2>Support</h2>
+  <p>Questions, licence help or a bug to report? Write to <a href="mailto:{SITE['support']}">{SITE['support']}</a>. We answer within two working days (Monday–Friday, Central European Time).</p></div>
+  <div class="box"><h3>Your licences</h3><p class="muted">See what you bought, when it renews, copy your keys and manage your subscription.</p><a class="btn" href="{ACCOUNT_URL}">Open my account</a></div>
 </div></section>'''
-    return page("Norbrio — small, focused tools for Revit", body)
+    return page("Norbrio — small, focused tools for Revit and AutoCAD", body)
 
 SHEET = '''<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet">
       <g fill="none" stroke="currentColor" stroke-width="3"><rect x="40" y="40" width="250" height="180"/><path d="M150 40v110M150 180v40M40 130h70M200 130h90"/></g>
@@ -186,7 +242,7 @@ SHEET = '''<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet">
       <text x="40" y="30" font-family="system-ui,sans-serif" font-size="12" fill="var(--muted)">LEVEL 1 — PLAN</text>
       <rect x="250" y="248" width="140" height="44" fill="var(--paper)" stroke="currentColor" stroke-width="2"/>
       <text x="258" y="266" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="currentColor">Norbrio</text>
-      <text x="258" y="283" font-family="system-ui,sans-serif" font-size="11" fill="var(--muted)">Tools for Revit</text>
+      <text x="258" y="283" font-family="system-ui,sans-serif" font-size="11" fill="var(--muted)">Revit · AutoCAD tools</text>
     </svg>'''
 
 def thank_you_page():
@@ -218,6 +274,8 @@ def main():
     (DIST / "index.html").write_text(index_page(), encoding="utf-8")
     for p in LIVE:
         (DIST / f"{p['id']}.html").write_text(product_page(p), encoding="utf-8")
+    for p in SOON:
+        (DIST / f"{p['id']}.html").write_text(soon_page(p), encoding="utf-8")
     (DIST / "thank-you.html").write_text(thank_you_page(), encoding="utf-8")
     for f in sorted((SRC / "legal").glob("*.html")):
         title = re.search(r"<!--\s*title:\s*(.*?)\s*-->", f.read_text(encoding="utf-8")).group(1)

@@ -53,8 +53,7 @@
     "sales_open": true,
     "download": {
       "file": "downloads/CadCleaner-1.7.4.msi",
-      "size_kb": 564,
-      "sha256": "c9361a70ed72a8dbe120a974f6b043d054719d95e6ad80a3e6fcc2adf7116034"
+      "size_kb": 564
     },
     "guide": [
       [
@@ -82,6 +81,28 @@
         "The first 3 days are a free trial. After buying, copy the machine code from the License window, enter it with your order number and checkout e-mail at license.norbrio.eu/activate, then paste the key into the License window."
       ]
     ],
-    "screenshots": []
+    "screenshots": [],
+    "platform": "Revit",
+    "category": "Model health",
+    "accent": "#d2302c",
+    "icon": "broom"
+  },
+  {
+    "id": "loadbrio",
+    "name": "Loadbrio",
+    "status": "coming_soon",
+    "platform": "AutoCAD",
+    "category": "HVAC loads",
+    "accent": "#1f6fd1",
+    "icon": "thermo",
+    "eta": "Early 2027",
+    "tagline": "HVAC space loads, straight from your AutoCAD drawings.",
+    "summary": "Define rooms and zones on your AutoCAD plans, give them constructions and internal gains, and send them to your load calculation software as gbXML — without retyping the building.",
+    "points": [
+      "Spaces and zones picked from your plans",
+      "Constructions, people, lighting and equipment per space",
+      "Checked gbXML export for load calculation software",
+      "Built by MEP engineers for everyday HVAC design"
+    ]
   }
 ]

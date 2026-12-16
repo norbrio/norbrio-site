@@ -112,13 +112,13 @@
     "category": "HVAC loads",
     "accent": "#1f6fd1",
     "icon": "thermo",
-    "eta": "Early 2027",
+    "eta": "January 2027",
     "tagline": "HVAC heating and cooling loads, right inside AutoCAD.",
-    "summary": "Pick rooms on your AutoCAD plans, add walls, windows and internal gains, and get room-by-room heating and cooling loads — or export them as gbXML to your load software.",
+    "summary": "Pick rooms on your AutoCAD plans, add walls, windows and internal gains, and get room-by-room heating and cooling loads — plus a gbXML export for your other load software.",
     "points": [
       "Rooms and zones straight from your drawings",
       "Constructions, people, lighting and equipment per room",
-      "Room-by-room loads and gbXML export"
+      "Room-by-room heating and cooling loads, plus gbXML export"
     ]
   }
 ]

@@ -150,6 +150,23 @@ def guide_block(p):
     if not g:
         return ""
     steps = "".join(f"<li><strong>{E(a)}.</strong> {E(b)}</li>" for a, b in g)
+    if p.get("demo"):
+        cards = "".join(
+            f'<figure><a href="{E(f)}" target="_blank" rel="noopener"><img src="{E(f)}" alt="{E(title)} in Revit" loading="lazy"></a>'
+            f'<figcaption><h3>{E(title)}</h3>{E(description)}</figcaption></figure>'
+            for f, title, description in p["screenshots"])
+        return f"""<section class="walkthrough">
+          <h2 id="demo">Watch a CAD cleanup in Revit</h2>
+          <p>20 seconds · Silent demo of the file list, a cleanup preview, an empty project list and Undo.</p>
+          <video controls playsinline preload="none" poster="{E(p['screenshots'][0][0])}" aria-label="CAD cleanup in Revit">
+            <source src="{E(p['demo'])}" type="video/mp4">
+            <a href="{E(p['demo'])}">Download the demo</a>
+          </video>
+          <h2 id="screenshots">How it works</h2>
+          <img class="toolstrip" src="img/cad-tools.jpg" alt="CAD Cleaner tools on the Revit ribbon">
+          <div class="shots">{cards}</div>
+          <h2 id="guide">Getting started</h2><ol class="guide">{steps}</ol>
+        </section>"""
     shots = "".join(f'<figure><a href="{E(f)}" target="_blank" rel="noopener"><img src="{E(f)}" alt="{E(c)}" loading="lazy"></a><figcaption>{E(c)}</figcaption></figure>'
                     for f, c in (p.get("screenshots") or []))
     gallery = f'<h2 id="screenshots">Screenshots</h2><div class="shots">{shots}</div>' if shots else ""
@@ -165,7 +182,7 @@ def product_page(p):
     <p class="eyebrow">{icon(p)}<span>{E(p['name'])} for {E(p['platform'])} · version {E(p['version'])}</span></p>
     <h1>{E(p['tagline'])}</h1>
     <p class="lead">{E(p['summary'])}</p>
-    <div class="cta"><a class="btn primary" href="#pricing">See pricing</a><a class="btn" href="#features">Features</a></div>
+    <div class="cta"><a class="btn primary" href="#pricing">See pricing</a>{'<a class="btn" href="#demo">Watch demo</a>' if p.get('demo') else '<a class="btn" href="#features">Features</a>'}</div>
     <p class="note">{p['trial_days']}-day free trial · {E(p['revit'])}</p>
   </div>
   <div class="sheet" role="img" aria-label="A Revit plan with stray CAD layers being removed">{SHEET}</div>

@@ -120,3 +120,9 @@ ol.guide{padding-left:1.3em}ol.guide li{margin:.5em 0}
 .shots img{display:block;width:100%;height:auto;border-bottom:1px solid var(--line)}
 .shots figcaption{font-size:14px;color:var(--muted);padding:10px 14px}
 .shots img[src$=".png"]{width:auto;max-width:100%;margin:12px auto;border-bottom:0}
+
+.walkthrough video{display:block;width:100%;max-width:960px;aspect-ratio:16/9;background:#15191e;border-radius:10px;margin:18px auto 36px}
+.walkthrough .toolstrip{display:block;max-width:100%;height:auto;border-radius:8px}
+.walkthrough figcaption h3{margin:0 0 6px;color:var(--text,inherit);font-size:18px}
+.walkthrough .shots figcaption{font-size:16px;line-height:1.55;padding:16px}
+.walkthrough .shots figure:first-child img{max-width:960px;margin:auto}

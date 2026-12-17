@@ -73,9 +73,9 @@
         "Review the proposed deletions and sheet changes before confirming. Here, three extra copies are selected and the original stays in place."
       ],
       [
-        "img/demo-empty.jpg",
+        "img/demo-result.jpg",
         "Check the result",
-        "This separate example shows the list after all project CAD files were removed. Your list will still show any drawings you kept."
+        "Eight entries become five. The Duplicates filter now shows zero. Check the remaining drawings before moving on to unused layers."
       ],
       [
         "img/cad-layers.jpg",

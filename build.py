@@ -152,19 +152,43 @@ def guide_block(p):
     steps = "".join(f"<li><strong>{E(a)}.</strong> {E(b)}</li>" for a, b in g)
     if p.get("demo"):
         cards = "".join(
-            f'<figure><a href="{E(f)}" target="_blank" rel="noopener"><img src="{E(f)}" alt="{E(title)} in Revit" loading="lazy"></a>'
+            f'<figure><a class="detail" href="{E(f)}" aria-label="Enlarge {E(title)}"><img src="{E(f)}" alt="{E(title)} in Revit" loading="lazy"><span>＋ Enlarge</span></a>'
             f'<figcaption><h3>{E(title)}</h3>{E(description)}</figcaption></figure>'
             for f, title, description in p["screenshots"])
         return f"""<section class="walkthrough">
           <h2 id="demo">Watch a CAD cleanup in Revit</h2>
-          <p>20 seconds · Silent demo of the file list, a cleanup preview, an empty project list and Undo.</p>
-          <video controls playsinline preload="none" poster="{E(p['screenshots'][0][0])}" aria-label="CAD cleanup in Revit">
+          <p>36 seconds · No sound. Watch eight entries become five, then see how to undo a full cleanup in a separate example.</p>
+          <video controls playsinline preload="none" poster="img/demo-poster.jpg" aria-label="CAD cleanup in Revit">
             <source src="{E(p['demo'])}" type="video/mp4">
             <a href="{E(p['demo'])}">Download the demo</a>
           </video>
           <h2 id="screenshots">How it works</h2>
           <img class="toolstrip" src="img/cad-tools.jpg" alt="CAD Cleaner tools on the Revit ribbon">
           <div class="shots">{cards}</div>
+          <dialog class="viewer" aria-labelledby="shot-title">
+            <header><strong id="shot-title"></strong><button type="button" class="btn">Close ×</button></header>
+            <div class="canvas"><img alt=""></div>
+          </dialog>
+          <script>
+          (() => {{
+            const viewer = document.querySelector('.viewer');
+            if (!viewer.showModal) return;
+            const image = viewer.querySelector('img');
+            for (const link of document.querySelectorAll('.detail')) {{
+              link.addEventListener('click', event => {{
+                if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+                event.preventDefault();
+                image.src = link.href;
+                image.alt = link.querySelector('img').alt;
+                viewer.querySelector('strong').textContent = image.alt;
+                viewer.showModal();
+                viewer.querySelector('.canvas').scrollTo(0, 0);
+              }});
+            }}
+            viewer.querySelector('button').onclick = () => viewer.close();
+            viewer.onclick = event => {{ if (event.target === viewer) viewer.close(); }};
+          }})();
+          </script>
           <h2 id="guide">Getting started</h2><ol class="guide">{steps}</ol>
         </section>"""
     shots = "".join(f'<figure><a href="{E(f)}" target="_blank" rel="noopener"><img src="{E(f)}" alt="{E(c)}" loading="lazy"></a><figcaption>{E(c)}</figcaption></figure>'

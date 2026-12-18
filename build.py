@@ -102,13 +102,13 @@ def plans(p):
     save = round(100 - p["price_year"] / (p["price_month"] * 12) * 100)
     return f'''<div class="plans">
     <div class="plan"><h3>Monthly</h3><div class="price">{euro(p['price_month'])} <small>/ month</small></div>
-      <ul><li>1 licence for 1 computer</li><li>All updates while subscribed</li><li>Renews every month &mdash; cancel any time in one click</li></ul>
+      <ul><li>1 licence for 1 computer</li><li>All updates while subscribed</li><li>Renews every month. Manage or cancel in <a href="{ACCOUNT_URL}">My account</a>.</li></ul>
       {buy_button(p, "monthly")}</div>
     <div class="plan best"><span class="tag">Save {save}%</span><h3>Annual</h3><div class="price">{euro(p['price_year'])} <small>/ year</small></div>
-      <ul><li>1 licence for 1 computer</li><li>All updates while subscribed</li><li>Move the licence to a new computer</li><li>Renews every year &mdash; cancel any time in one click</li></ul>
+      <ul><li>1 licence for 1 computer</li><li>All updates while subscribed</li><li>Move the licence to a new computer</li><li>Renews every year. Manage or cancel in <a href="{ACCOUNT_URL}">My account</a>.</li></ul>
       {buy_button(p, "annual")}</div>
   </div>
-  <p class="renew-note small"><strong>How renewal works:</strong> your subscription renews automatically at the same price until you cancel, and the new key is picked up by the add-in on its own. To cancel, open <a href="{ACCOUNT_URL}">My account</a> and click <strong>Manage subscription</strong>. You keep using the add-in until the end of the period you paid for.</p>
+  <p class="renew-note small"><strong>How renewal works:</strong> Your subscription renews automatically until you cancel. To cancel, open <a href="{ACCOUNT_URL}">My account</a> and choose <strong>Manage subscription</strong>, or use the link in your Paddle receipt. You keep access until the end of the period already paid. The new key is picked up by the add-in on its own.</p>
   <p class="muted small">{p['trial_days']}-day free trial. Prices in euros, including VAT for customers in the EU; for other countries the checkout shows any sales tax that applies. Payments are processed by Paddle.com, our online reseller and Merchant of Record. By buying you accept the <a href="terms.html">Terms of Sale</a> and the <a href="eula.html">End User Licence Agreement</a>. 30-day money-back guarantee — see the <a href="refund.html">Refund Policy</a>.</p>'''
 
 def download_block(p):
@@ -241,7 +241,7 @@ def soon_page(p):
     <div class="cta"><a class="btn primary" href="{mail}">Notify me at launch</a><a class="btn" href="index.html#products">See available tools</a></div>
     <p class="note">One e-mail when it launches. No newsletter, no spam.</p>
   </div>
-  <div class="soon-panel"><h3>What it will do</h3><ul class="ticks">{pts}</ul></div>
+  <div class="soon-panel"><h3>Planned features</h3><ul class="ticks">{pts}</ul></div>
 </div></section>'''
     return page(f"{p['name']} for {p['platform']} (coming soon) — Norbrio", body, p["summary"])
 
@@ -253,7 +253,7 @@ def index_page():
     <h1>Small tools that fix the everyday problems in your models.</h1>
     <p class="lead">Norbrio add-ins each do one job well: cleaner Revit models, faster HVAC loads. Built by MEP and BIM engineers who use them on real projects.</p>
     <div class="cta"><a class="btn primary" href="#products">See the tools</a><a class="btn" href="{ACCOUNT_URL}">My account</a></div>
-    <p class="note">Free trial on every tool · monthly or annual · cancel any time</p>
+    <p class="note">Try CadCleaner free · monthly or annual · cancel any time</p>
   </div>
   <div class="sheet" role="img" aria-label="A Revit plan being cleaned up">{SHEET}</div>
 </div></section>
@@ -266,9 +266,9 @@ def index_page():
   <h2>Why Norbrio</h2>
   <div class="why">
     <div><h3>Made by engineers</h3><p>Every tool starts from a problem we hit on our own MEP and BIM projects, and is tested on real models.</p></div>
-    <div><h3>Safe by design</h3><p>Nothing changes without a preview and a confirmation, and every change can be undone in one step.</p></div>
+    <div><h3>Review before cleanup.</h3><p>See which CAD files, views and sheets are affected before anything is removed. Save a backup first, and check the result before you save the model.</p></div>
     <div><h3>Fair and simple</h3><p>Low monthly or annual prices, a free trial, a 30-day money-back guarantee and a self-service licence portal.</p></div>
-    <div><h3>Your data stays yours</h3><p>The tools run on your computer. Your models never leave it. Based in the EU, GDPR-compliant.</p></div>
+    <div><h3>Your data stays yours.</h3><p>CadCleaner processes your model locally. Activation and automatic licence renewal use an online service. See our <a href="privacy.html">Privacy Policy</a>.</p></div>
   </div>
 </div></section>
 <section class="band" id="support"><div class="wrap supgrid">
@@ -300,7 +300,8 @@ def thank_you_page():
     return page("Thank you — Norbrio", body)
 
 def legal(name, title, body):
-    upd = SITE["legal_updated"]
+    updated = re.search(r"<!--\s*updated:\s*(.*?)\s*-->", body)
+    upd = E(updated.group(1) if updated else SITE["legal_updated"])
     b = body.replace("{SELLER}", seller()).replace("{SUPPORT}", SITE["support"]).replace("{NIE}", SITE["nie"]).replace("{ADDRESS}", SITE["address"]).replace("{OWNER}", SITE["owner"])
     b = b.replace("{PRODUCTS}", ", ".join(f'<a href="{p["id"]}.html">{E(p["name"])}</a>' for p in LIVE))
     (DIST / name).write_text(page(f"{title} — Norbrio", f'<main class="legal"><h1>{E(title)}</h1><p class="meta">Last updated: {upd}</p>{b}</main>'), encoding="utf-8")

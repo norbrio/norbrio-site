@@ -30,7 +30,7 @@
     "changelog": [
       [
         "1.8.1",
-        "{RELEASE_DATE}",
+        "2026-12-22",
         "Refunded licences now stop working in the add-in as well: CadCleaner checks a list of revoked licence numbers once a day and keeps working offline with the last list. Licence tests run on every build."
       ],
       [

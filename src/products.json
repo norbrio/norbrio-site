@@ -29,6 +29,11 @@
     "limits": "Limits of the Revit API: CAD links cannot be unloaded by an add-in, and the size of imported CAD is not available.",
     "changelog": [
       [
+        "1.8.1",
+        "{RELEASE_DATE}",
+        "Refunded licences now stop working in the add-in as well: CadCleaner checks a list of revoked licence numbers once a day and keeps working offline with the last list. Licence tests run on every build."
+      ],
+      [
         "1.8.0",
         "2026-12-18",
         "Health Report flags incomplete scans and omits local file paths and the Windows username from HTML reports. The Links tab distinguishes unloaded links from missing files. Monthly licences renew automatically. Security: renewal requests now send licence data in the request body."

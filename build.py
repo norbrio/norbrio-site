@@ -72,15 +72,34 @@ def footer():
   <div><a href="privacy.html">Privacy Policy</a><a href="security.html">Security &amp; Support Policy</a><a href="legal-notice.html">Legal Notice (Aviso legal)</a><span>© {datetime.date.today().year} Norbrio. Autodesk, Revit and AutoCAD are registered trademarks of Autodesk, Inc. Norbrio is not affiliated with or endorsed by Autodesk.</span></div>
 </div></footer>'''
 
-def page(title, body, desc="", script=""):
+def page(title, body, desc="", script="", *, path):
+    root = "https://" + SITE["cname"] + "/"
+    url = E(root + path)
+    description = E(desc or SITE["description"])
+    hidden = SITE.get("noindex") or path == "thank-you.html"
     return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{E(title)}</title>
-<meta name="description" content="{E(desc or SITE['description'])}">
-{'<meta name="robots" content="noindex, nofollow">' if SITE.get("noindex") else ''}
+<meta name="description" content="{description}">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{E(title)}">
+<meta property="og:description" content="{description}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{E(root)}og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Norbrio CadCleaner in Revit">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{E(title)}">
+<meta name="twitter:description" content="{description}">
+<meta name="twitter:image" content="{E(root)}og.jpg">
+{'<meta name="robots" content="noindex, nofollow">' if hidden else ''}
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -167,7 +186,7 @@ def guide_block(p):
           <div class="shots">{cards}</div>
           <dialog class="viewer" aria-labelledby="shot-title">
             <header><strong id="shot-title"></strong><button type="button" class="btn">Close ×</button></header>
-            <div class="canvas"><img alt=""></div>
+            <div class="canvas"><img src="{E(p['screenshots'][0][0])}" alt="{E(p['screenshots'][0][1])} in Revit"></div>
           </dialog>
           <script>
           (() => {{
@@ -228,22 +247,22 @@ def product_page(p):
   <p class="muted">We release improvements regularly. Every version is listed here; security fixes are marked. Support period: see the <a href="security.html">Security &amp; Support Policy</a>.</p>
   <div class="scroll"><table><thead><tr><th>Version</th><th>Date</th><th>Changes</th></tr></thead><tbody>{log}</tbody></table></div>
 </div></section>'''
-    return page(f"{p['name']} for {p['platform']} — Norbrio", body, p["summary"], checkout_script(p))
+    return page(f"{p['name']} for {p['platform']} — Norbrio", body, p["summary"], checkout_script(p), path=p["id"] + ".html")
 
 def soon_page(p):
     pts = "".join(f"<li>{E(x)}</li>" for x in p.get("points", []))
-    mail = f"mailto:{SITE['support']}?subject=" + E(f"Notify me: {p['name']}") + "&amp;body=" + E(f"Please let me know when {p['name']} is available.")
+    mail = f"mailto:{E(SITE['support'])}?subject={E(p['id'].capitalize())}"
     body = f'''<section class="hero band"><div class="wrap">
   <div>
     <p class="eyebrow">{icon(p)}<span>{E(p['name'])} for {E(p['platform'])}</span> {status_pill(p)}</p>
     <h1>{E(p['tagline'])}</h1>
     <p class="lead">{E(p['summary'])}</p>
     <div class="cta"><a class="btn primary" href="{mail}">Notify me at launch</a><a class="btn" href="index.html#products">See available tools</a></div>
-    <p class="note">One e-mail when it launches. No newsletter, no spam.</p>
+    <p class="note">We use your address for one launch e-mail and delete it afterwards. See our <a href="privacy.html">Privacy Policy</a>.</p>
   </div>
   <div class="soon-panel"><h3>Planned features</h3><ul class="ticks">{pts}</ul></div>
 </div></section>'''
-    return page(f"{p['name']} for {p['platform']} (coming soon) — Norbrio", body, p["summary"])
+    return page(f"{p['name']} for {p['platform']} (coming soon) — Norbrio", body, p["summary"], path=p["id"] + ".html")
 
 def index_page():
     cards = "".join(product_card(p) for p in LIVE + SOON)
@@ -276,7 +295,7 @@ def index_page():
   <p>Questions, licence help or a bug to report? Write to <a href="mailto:{SITE['support']}">{SITE['support']}</a>. We answer within two working days (Monday–Friday, Central European Time).</p></div>
   <div class="box"><h3>Your licences</h3><p class="muted">See what you bought, when it renews, copy your keys and manage your subscription.</p><a class="btn" href="{ACCOUNT_URL}">Open my account</a></div>
 </div></section>'''
-    return page("Norbrio — small, focused tools for Revit and AutoCAD", body)
+    return page("Norbrio — small, focused tools for Revit and AutoCAD", body, path="")
 
 SHEET = '''<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet">
       <g fill="none" stroke="currentColor" stroke-width="3"><rect x="40" y="40" width="250" height="180"/><path d="M150 40v110M150 180v40M40 130h70M200 130h90"/></g>
@@ -297,14 +316,14 @@ def thank_you_page():
 <li>Paste the key into the License window and click Activate.</li>
 <li>Your subscription renews automatically. You can cancel or change it any time from the link in your Paddle receipt.</li></ol>
 <p>Questions? Write to <a href="mailto:{SITE['support']}">{SITE['support']}</a> with your order number.</p></main>'''
-    return page("Thank you — Norbrio", body)
+    return page("Thank you — Norbrio", body, path="thank-you.html")
 
 def legal(name, title, body):
     updated = re.search(r"<!--\s*updated:\s*(.*?)\s*-->", body)
     upd = E(updated.group(1) if updated else SITE["legal_updated"])
     b = body.replace("{SELLER}", seller()).replace("{SUPPORT}", SITE["support"]).replace("{NIE}", SITE["nie"]).replace("{ADDRESS}", SITE["address"]).replace("{OWNER}", SITE["owner"])
     b = b.replace("{PRODUCTS}", ", ".join(f'<a href="{p["id"]}.html">{E(p["name"])}</a>' for p in LIVE))
-    (DIST / name).write_text(page(f"{title} — Norbrio", f'<main class="legal"><h1>{E(title)}</h1><p class="meta">Last updated: {upd}</p>{b}</main>'), encoding="utf-8")
+    (DIST / name).write_text(page(f"{title} — Norbrio", f'<main class="legal"><h1>{E(title)}</h1><p class="meta">Last updated: {upd}</p>{b}</main>', path=name), encoding="utf-8")
 
 def main():
     if DIST.exists():
@@ -326,6 +345,19 @@ def main():
         legal(f.name, title, f.read_text(encoding="utf-8"))
     if SITE.get("cname"):
         (DIST / "CNAME").write_text(SITE["cname"] + "\n")
+    for asset in ("favicon.ico", "favicon.svg", "og.jpg"):
+        shutil.copy(SRC / asset, DIST / asset)
+    if not SITE.get("private") and not SITE.get("noindex"):
+        root = "https://" + SITE["cname"] + "/"
+        urls = [""] + [p["id"] + ".html" for p in LIVE]
+        urls += sorted(f.name for f in (SRC / "legal").glob("*.html"))
+        entries = "".join(f"  <url><loc>{E(root + path)}</loc></url>\n" for path in urls)
+        (DIST / "sitemap.xml").write_text(
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            + entries + '</urlset>\n', encoding="utf-8")
+        (DIST / "robots.txt").write_text(
+            f"User-agent: *\nAllow: /\nSitemap: {root}sitemap.xml\n", encoding="utf-8")
     # Compliance gate: nothing Persian or Iran-related may ship (Sam's rule 7).
     bad = re.compile(r"[؀-ۿ]|\bIran\b|Tehran|\+98|\.ir\b|fa-IR", re.I)
     for f in DIST.rglob("*.html"):

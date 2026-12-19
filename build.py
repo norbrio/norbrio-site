@@ -325,7 +325,16 @@ def legal(name, title, body):
     b = b.replace("{PRODUCTS}", ", ".join(f'<a href="{p["id"]}.html">{E(p["name"])}</a>' for p in LIVE))
     (DIST / name).write_text(page(f"{title} — Norbrio", f'<main class="legal"><h1>{E(title)}</h1><p class="meta">Last updated: {upd}</p>{b}</main>', path=name), encoding="utf-8")
 
+def check_release_dates(paths):
+    for path in paths:
+        data = path.read_bytes()
+        for marker in (b"{EFFECTIVE}", b"{RELEASE_DATE}"):
+            if marker in data:
+                raise SystemExit(f"Release blocked: replace {marker.decode()} in {path.relative_to(ROOT)}")
+
+
 def main():
+    check_release_dates(p for p in SRC.rglob("*") if p.suffix.lower() in {".html", ".json", ".css", ".js"} and p.is_file())
     if DIST.exists():
         shutil.rmtree(DIST)
     DIST.mkdir()
@@ -358,6 +367,7 @@ def main():
             + entries + '</urlset>\n', encoding="utf-8")
         (DIST / "robots.txt").write_text(
             f"User-agent: *\nAllow: /\nSitemap: {root}sitemap.xml\n", encoding="utf-8")
+    check_release_dates(DIST.rglob("*.html"))
     # Compliance gate: nothing Persian or Iran-related may ship (Sam's rule 7).
     bad = re.compile(r"[؀-ۿ]|\bIran\b|Tehran|\+98|\.ir\b|fa-IR", re.I)
     for f in DIST.rglob("*.html"):

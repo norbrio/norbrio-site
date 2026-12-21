@@ -285,9 +285,9 @@ def index_page():
   <h2>Why Norbrio</h2>
   <div class="why">
     <div><h3>Made by engineers</h3><p>Every tool starts from a problem we hit on our own MEP and BIM projects, and is tested on real models.</p></div>
-    <div><h3>Review before cleanup.</h3><p>See which CAD files, views and sheets are affected before anything is removed. Save a backup first, and check the result before you save the model.</p></div>
+    <div><h3>Review before cleanup</h3><p>See which CAD files, views and sheets are affected before anything is removed. Save a backup first, and check the result before you save the model.</p></div>
     <div><h3>Fair and simple</h3><p>Low monthly or annual prices, a free trial, a 30-day money-back guarantee and a self-service licence portal.</p></div>
-    <div><h3>Your data stays yours.</h3><p>CadCleaner processes your model locally. Activation and automatic licence renewal use an online service. See our <a href="privacy.html">Privacy Policy</a>.</p></div>
+    <div><h3>Your data stays yours</h3><p>CadCleaner processes your model locally. Activation and automatic licence renewal use an online service. See our <a href="privacy.html">Privacy Policy</a>.</p></div>
   </div>
 </div></section>
 <section class="band" id="support"><div class="wrap supgrid">

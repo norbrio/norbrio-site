@@ -7,7 +7,7 @@ permissions:
 jobs:
   preview:
     if: github.head_ref == 'redesign/w02' && github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -18,7 +18,6 @@ jobs:
           mkdir review
           zip -qr review/dist.zip dist
           python3 -m pip install playwright==1.51.0
-          python3 -m playwright install --with-deps chromium
           python3 -m http.server 8765 --bind 127.0.0.1 --directory dist > /dev/null &
           python3 tests/prototype.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

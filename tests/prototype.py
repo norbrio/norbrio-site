@@ -1,7 +1,7 @@
 from playwright.sync_api import sync_playwright
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch()
+    browser = pw.chromium.launch(channel='chrome')
     for width in (1440, 375):
         page = browser.new_page(viewport={"width": width, "height": 900})
         page.route("**/*", lambda route: route.continue_()

@@ -38,7 +38,7 @@ def status_pill(p, eta=True):
 def teaser_card(p):
     """Homepage card for an announced product without its own page. Opens an e-mail to support."""
     return f'''<a class="pcard" href="mailto:{E(SITE['support'])}?subject={E(p['mail_subject'])}">
-      <div class="pcard-top">{icon(p)}<div><h3>{E(p['name'])}</h3></div>{status_pill(p, eta=False)}</div>
+      <div class="pcard-top">{icon(p)}<div><h3>{E(p['name'])}</h3><span class="chip">{E(p['category'])}</span></div>{status_pill(p, eta=False)}</div>
       <p>{E(p['tagline'])}</p>
       <div class="pcard-foot"><span class="card-cta">{E(p['cta'])} &rarr;</span></div></a>'''
 

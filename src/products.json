@@ -134,7 +134,8 @@
   },
   {
     "id": "boq",
-    "name": "Bill of Quantities (BOQ)",
+    "name": "Norbrio BOQ",
+    "category": "Bill of Quantities",
     "status": "coming_soon",
     "card_only": true,
     "accent": "#2f7d5b",

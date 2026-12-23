@@ -333,6 +333,48 @@ def check_release_dates(paths):
                 raise SystemExit(f"Release blocked: replace {marker.decode()} in {path.relative_to(ROOT)}")
 
 
+def prototype(name):
+    """Render the supplied layout with the current catalogue and checkout."""
+    p = next(item for item in LIVE if item["id"] == "cadcleaner")
+    load = next(item for item in SOON if item["id"] == "loadbrio")
+    body = (SRC / "prototype" / (name + ".html")).read_text(encoding="utf-8")
+    fields = {
+        "MONTH": euro(p["price_month"]), "ETA": E(load["eta"]),
+        "VERSION": E(p["version"]), "TRIAL": str(p["trial_days"]),
+        "SIZE": str(p["download"]["size_kb"]), "REVIT": E(p["revit"]),
+        "SUPPORT": E(SITE["support"]),
+    }
+    script = ""
+    if name == "cadcleaner":
+        fields["BILLING"] = plans(p) + download_block(p)
+        fields["FEATURES"] = "".join(
+            f"<article><h3>{E(title)}</h3><p>{E(detail)}</p></article>"
+            for title, detail in p["features"]
+        ) + f'<p>{E(p["limits"])}</p>'
+        fields["GUIDE"] = guide_block(p)
+        fields["LOG"] = "".join(
+            f"<h3>{E(v)} · {E(date)}</h3><p>{E(note)}</p>"
+            for v, date, note in p["changelog"]
+        )
+        script = checkout_script(p)
+    for key, value in fields.items():
+        body = body.replace("@" + key + "@", value)
+    if re.search(r"@[A-Z]+@", body):
+        raise ValueError(f"Unresolved field in {name}")
+    title, description = {
+        "index": ("Norbrio | Revit and AutoCAD tools", SITE["description"]),
+        "cadcleaner": ("CadCleaner for Revit | Norbrio", p["summary"]),
+        "contact": ("Contact Norbrio", "Get help with licences, installation and product questions."),
+    }[name]
+    route = "" if name == "index" else name + ".html"
+    script += '<script src="prototype.js" defer></script>'
+    result = page(title, body, description, script, path=route)
+    return result.replace('href="style.css"', 'href="prototype.css"').replace(
+        '<nav class="main"', '<button class="menu-toggle" type="button" aria-expanded="false" '
+        'aria-controls="site-menu">Menu</button><nav id="site-menu" class="main"'
+    ).replace('href="index.html#support"', 'href="contact.html"')
+
+
 def main():
     check_release_dates(p for p in SRC.rglob("*") if p.suffix.lower() in {".html", ".json", ".css", ".js"} and p.is_file())
     if DIST.exists():
@@ -343,9 +385,15 @@ def main():
         shutil.copytree(SRC / "img", DIST / "img")
     if (SRC / "downloads").exists():
         shutil.copytree(SRC / "downloads", DIST / "downloads")
-    (DIST / "index.html").write_text(index_page(), encoding="utf-8")
+    for asset in ("prototype.css", "prototype.js"):
+        shutil.copy(SRC / "prototype" / asset, DIST / asset)
+    for name in ("index", "contact"):
+        (DIST / f"{name}.html").write_text(prototype(name), encoding="utf-8")
     for p in LIVE:
-        (DIST / f"{p['id']}.html").write_text(product_page(p), encoding="utf-8")
+        (DIST / f"{p['id']}.html").write_text(
+            prototype("cadcleaner") if p["id"] == "cadcleaner" else product_page(p),
+            encoding="utf-8",
+        )
     for p in SOON:
         (DIST / f"{p['id']}.html").write_text(soon_page(p), encoding="utf-8")
     (DIST / "thank-you.html").write_text(thank_you_page(), encoding="utf-8")

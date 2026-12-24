@@ -14,11 +14,13 @@ SITE = json.loads((SRC / "site.json").read_text(encoding="utf-8"))
 PRODUCTS = json.loads((SRC / "products.json").read_text(encoding="utf-8"))
 LIVE = [p for p in PRODUCTS if p.get("status") in ("available", "beta")]
 SOON = [p for p in PRODUCTS if p.get("status") == "coming_soon"]
+SOON_PAGES = [p for p in SOON if not p.get("card_only")]  # card_only: homepage card, no product page
 ACCOUNT_URL = "https://license.norbrio.eu/account"
 
 ICONS = {
     "broom": '<path d="M7 25l9-9m-2-2l9-9M12 18l-6 7h9l4-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
     "thermo": '<path d="M14 6a3 3 0 0 1 6 0v12a6 6 0 1 1-6 0z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M17 12v9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M24 9h3M24 13h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    "list": '<path d="M7 9h2M7 16h2M7 23h2M13 9h12M13 16h12M13 23h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
 }
 
 def icon(p):
@@ -33,7 +35,16 @@ def status_pill(p, eta=True):
         return '<span class="pill beta">Beta</span>'
     return '<span class="pill live">Available</span>'
 
+def teaser_card(p):
+    """Homepage card for an announced product without its own page. Opens an e-mail to support."""
+    return f'''<a class="pcard" href="mailto:{E(SITE['support'])}?subject={E(p['mail_subject'])}">
+      <div class="pcard-top">{icon(p)}<div><h3>{E(p['name'])}</h3><span class="chip">{E(p['category'])}</span></div>{status_pill(p, eta=False)}</div>
+      <p>{E(p['tagline'])}</p>
+      <div class="pcard-foot"><span class="card-cta">{E(p['cta'])} &rarr;</span></div></a>'''
+
 def product_card(p):
+    if p.get("card_only"):
+        return teaser_card(p)
     if p.get("status") == "coming_soon":
         foot = (f'<span class="card-price">Expected {E(p.get("eta","soon"))}</span>'
                 f'<span class="card-cta">Get notified &rarr;</span>')
@@ -346,7 +357,7 @@ def main():
     (DIST / "index.html").write_text(index_page(), encoding="utf-8")
     for p in LIVE:
         (DIST / f"{p['id']}.html").write_text(product_page(p), encoding="utf-8")
-    for p in SOON:
+    for p in SOON_PAGES:
         (DIST / f"{p['id']}.html").write_text(soon_page(p), encoding="utf-8")
     (DIST / "thank-you.html").write_text(thank_you_page(), encoding="utf-8")
     for f in sorted((SRC / "legal").glob("*.html")):

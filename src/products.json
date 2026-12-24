@@ -131,5 +131,17 @@
       "Constructions, people, lighting and equipment per room",
       "Planned room load estimates and gbXML export for review"
     ]
+  },
+  {
+    "id": "boq",
+    "name": "Norbrio BOQ",
+    "category": "Bill of Quantities",
+    "status": "coming_soon",
+    "card_only": true,
+    "accent": "#2f7d5b",
+    "icon": "list",
+    "tagline": "Prepare a bill of quantities for your project. Contact us to hear when it is available.",
+    "cta": "Ask about BOQ",
+    "mail_subject": "BOQ"
   }
 ]

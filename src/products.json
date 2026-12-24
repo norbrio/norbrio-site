@@ -41,7 +41,7 @@
       [
         "1.7.4",
         "2026-12-07",
-        "First public release. CAD file list with status and size, Undo the last cleanup with Ctrl+Z, layer purge that protects layers used by loaded families (off by default), Not found detection for deleted link files, search/filter/sort, CSV export, CAD in Links (read-only list of CAD files inside linked Revit models), MSI installer with licence agreement, licence keys bound to one computer, 3-day free trial."
+        "First public release. CAD file list with status and size, delete with undo of the last cleanup (Ctrl+Z), layer purge that protects layers used by loaded families (off by default), Not found detection for deleted link files, search/filter/sort, CSV export, CAD in Links (read-only list of CAD files inside linked Revit models), MSI installer with licence agreement, licence keys bound to one computer, 3-day free trial."
       ]
     ],
     "paddle": {

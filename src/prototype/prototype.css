@@ -1595,7 +1595,7 @@ footer .wrap>div{display:grid;gap:8px;align-content:start}
 .pcard-top .pill{grid-column:1/-1;justify-self:start;margin:0}
 .pcard-top h3{font-size:21px;line-height:1.25}
 .pcard ul{flex:none;align-content:start}
-.pcard-foot{margin-top:auto;min-height:64px;align-items:center}
+.pcard-foot{margin-top:auto;min-height:84px;align-items:center;line-height:1.4}
 .pcard-foot .card-cta{flex-shrink:0}
 @media(min-width:1024px){
   .pgrid{grid-template-columns:repeat(3,minmax(0,1fr))}

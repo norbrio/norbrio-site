@@ -42,16 +42,8 @@ if (tabs.length) {
   document.querySelector('[data-next]').onclick = () => show(active + 1);
   show(0);
 }
-const help = document.querySelector('.help-card');
-if (help) help.onsubmit = event => {
-  event.preventDefault();
-  sessionStorage.setItem('help-topic', help.elements.topic.value);
-  location.href = 'contact.html';
-};
 const contact = document.querySelector('form.form-card');
 if (contact) {
-  contact.elements.message.value = sessionStorage.getItem('help-topic') || '';
-  sessionStorage.removeItem('help-topic');
   contact.onsubmit = event => {
     event.preventDefault();
     const values = new FormData(contact);

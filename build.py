@@ -17,6 +17,7 @@ SOON = [p for p in PRODUCTS if p.get("status") == "coming_soon"]
 ACCOUNT_URL = "https://license.norbrio.eu/account"
 
 ICONS = {
+    "list": '<path d="M7 9h2M7 16h2M7 23h2M13 9h12M13 16h12M13 23h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
     "broom": '<path d="M7 25l9-9m-2-2l9-9M12 18l-6 7h9l4-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
     "thermo": '<path d="M14 6a3 3 0 0 1 6 0v12a6 6 0 1 1-6 0z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M17 12v9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M24 9h3M24 13h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
 }
@@ -32,6 +33,13 @@ def status_pill(p, eta=True):
     if st == "beta":
         return '<span class="pill beta">Beta</span>'
     return '<span class="pill live">Available</span>'
+
+def teaser_card(p):
+    """Homepage card for an announced product without its own page. Opens an e-mail to support."""
+    return f'''<a class="pcard" href="mailto:{E(SITE['support'])}?subject={E(p['mail_subject'])}">
+      <div class="pcard-top">{icon(p)}<div><h3>{E(p['name'])}</h3><span class="chip">{E(p['category'])}</span></div>{status_pill(p, eta=False)}</div>
+      <p>{E(p['tagline'])}</p>
+      <div class="pcard-foot"><span class="card-cta">{E(p['cta'])} &rarr;</span></div></a>'''
 
 def product_card(p):
     if p.get("status") == "coming_soon":
@@ -339,6 +347,13 @@ def prototype(name):
     load = next(item for item in SOON if item["id"] == "loadbrio")
     body = (SRC / "prototype" / (name + ".html")).read_text(encoding="utf-8")
     fields = {
+        "BOQ_CARD": teaser_card(next(item for item in SOON if item.get("card_only") and item["id"] == "boq")),
+        "CAD_TITLE": E(p["tagline"]), "CAD_SUMMARY": E(p["summary"]),
+        "UNDO": E(p["undo"]),
+        "CAD_POINTS": "".join(f"<li>{E(v)}</li>" for v in (p["features"][0][0], p["undo"], p["features"][2][0])),
+        "LOAD_TITLE": E(load["tagline"]), "LOAD_SUMMARY": E(load["summary"]),
+        "LOAD_POINTS": "".join(f"<li>{E(v)}</li>" for v in load["points"]),
+        "REVIEW": E(load["summary"].rsplit(". ", 1)[-1]),
         "MONTH": euro(p["price_month"]), "ETA": E(load["eta"]),
         "VERSION": E(p["version"]), "TRIAL": str(p["trial_days"]),
         "SIZE": str(p["download"]["size_kb"]), "REVIT": E(p["revit"]),
@@ -359,7 +374,7 @@ def prototype(name):
         script = checkout_script(p)
     for key, value in fields.items():
         body = body.replace("@" + key + "@", value)
-    if re.search(r"@[A-Z]+@", body):
+    if re.search(r"@[A-Z_]+@", body):
         raise ValueError(f"Unresolved field in {name}")
     title, description = {
         "index": ("Norbrio | Revit and AutoCAD tools", SITE["description"]),
@@ -395,6 +410,8 @@ def main():
             encoding="utf-8",
         )
     for p in SOON:
+        if p.get("card_only"):
+            continue
         (DIST / f"{p['id']}.html").write_text(soon_page(p), encoding="utf-8")
     (DIST / "thank-you.html").write_text(thank_you_page(), encoding="utf-8")
     for f in sorted((SRC / "legal").glob("*.html")):

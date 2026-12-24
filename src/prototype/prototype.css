@@ -1,5 +1,5 @@
 /*
-Norbrio — engineering software marketplace
+Norbrio — engineering software catalogue
 LOOK: brand palette (Dec 2026) — Graphite #252729 · Warm Ivory #EAE6DE · Slate Grey #64696A · Champagne #BBA27B
       support: Off White #F6F4EF · Concrete #A9A69D · Soft Stone #D5D0C6
       ratio: Graphite ~45% · Ivory ~30% · Slate ~15% · Champagne ~10% (keep Champagne rare: accents only)
@@ -199,7 +199,7 @@ legend{font-size:14px;font-weight:600;margin-bottom:6px;padding:0}
 .stat span{color:var(--muted);font-size:14px}
 @media(max-width:760px){.strip .wrap{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}}
 
-/* ---------- product cards / marketplace ---------- */
+/* ---------- product cards / catalogue ---------- */
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:24px}
 .pcard{--accent:var(--red);--accent-l:var(--red-l);position:relative;display:flex;flex-direction:column;gap:14px;text-decoration:none;background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:28px;overflow:hidden;transition:transform .25s,box-shadow .25s,border-color .25s;isolation:isolate}
 .pcard::before{content:"";position:absolute;inset:0 0 auto 0;height:150px;background:radial-gradient(120% 100% at 0% 0%,var(--accent-l),transparent 70%);z-index:-1;transition:height .3s}
@@ -1563,7 +1563,7 @@ body:has(.request-page) .helpw-tip{display:none}
 .latest>details{flex:1 0 100%}
 
 
-/* Adapt the supplied marketplace layout to the generated header, guide and checkout. */
+/* Adapt the supplied catalogue layout to the generated header, guide and checkout. */
 .menu-toggle{display:none}
 @media(max-width:980px){.menu-toggle{display:block;margin-left:auto;border:1px solid var(--line);border-radius:24px;padding:8px 18px;font:inherit;background:var(--paper)}}
 .reveal{opacity:1!important;transform:none!important;visibility:visible}
@@ -1585,3 +1585,6 @@ footer .wrap>div{display:grid;gap:8px;align-content:start}
 .buy-card .dl a{width:100%}
 .buy-card{overflow-wrap:anywhere;min-width:0}
 :focus-visible{outline:3px solid #876c3c;outline-offset:3px}
+
+.pcard-top .pill{flex-shrink:0;white-space:nowrap}
+@media(max-width:500px){.pcard-top{flex-wrap:wrap;gap:8px}.pcard-top h3{font-size:20px}.pcard-top .pill{margin-left:0}}

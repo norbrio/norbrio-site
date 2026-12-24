@@ -1,6 +1,6 @@
 # Loadbrio pricing decision • 24 December 2026 Tehran
 
-Sam approved €29 per month or €290 per year on 24 December 2026. A full-featured 3-day trial starts on first use without payment details. Each licence covers one named user on one computer. Vendor pages opened 23 December UTC / 24 December Tehran. Local currencies retained. Annualized means twelve monthly purchases, not an annual commitment. Unknown trial duration means the pricing page did not establish it.
+Sam approved €34 per month or €340 per year on 24 December 2026. A full-featured 3-day trial starts on first use without payment details. Each licence covers one named user on one computer. Vendor pages opened 23 December UTC / 24 December Tehran. Local currencies retained. Annualized means twelve monthly purchases, not an annual commitment. Unknown trial duration means the pricing page did not establish it.
 
 | Product | Model and focus | Monthly | Annual | Trial |
 |---|---|---:|---:|---|
@@ -18,7 +18,7 @@ Assume a consumer in mainland Spain, standard [21% VAT](https://europa.eu/youreu
 | Option | Monthly gross / net | Annual gross / net | Monthly vs €8 CadCleaner |
 |---|---:|---:|---:|
 | Entry | €19 / €14.25 | €190 / €147.02 | 2.375× |
-| Approved | €29 / €22.02 | €290 / €224.67 | 3.625× |
+| Approved | €34 / €25.90 | €340 / €263.49 | 4.25× |
 | Specialist | €39 / €29.78 | €390 / €302.31 | 4.875× |
 
-Annual buyers save €58 compared with twelve monthly payments. Only the approved prices go into the Loadbrio sandbox. The other rows are research alternatives. The add-in manages the trial. Do not configure a second trial in Paddle. Confirm actual fees against a sandbox transaction and the merchant agreement before launch.
+Annual buyers save €68 compared with twelve monthly payments. Only the approved prices go into the Loadbrio sandbox. The other rows are research alternatives. The add-in manages the trial. Do not configure a second trial in Paddle. Confirm actual fees against a sandbox transaction and the merchant agreement before launch.

@@ -86,7 +86,11 @@ def menu(page, width):
     page.wait_for_url("**/index.html#main")
     if width <= 980:
         focus(page, ".menu-toggle").press("Enter")
-    button = focus(page, ".dd button")
+        button = page.locator(".dd button")
+        button.wait_for(state="visible")
+        assert button.evaluate("e => e === document.activeElement && getComputedStyle(e).outlineStyle !== 'none'")
+    else:
+        button = focus(page, ".dd button")
     button.press("Enter")
     page.locator("#products-menu").wait_for(state="visible")
     page.keyboard.press("Tab")

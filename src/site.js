@@ -4,7 +4,11 @@ function toggleMenu(open) {
   header.toggleAttribute('data-menu', open);
   menu.setAttribute('aria-expanded', String(open));
 }
-menu.onclick = () => toggleMenu(!header.hasAttribute('data-menu'));
+menu.onclick = event => {
+  const opening = !header.hasAttribute('data-menu');
+  toggleMenu(opening);
+  if (opening && event.detail === 0) ddButton.focus();
+};
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && header.hasAttribute('data-menu')) {
     toggleMenu(false);
@@ -19,14 +23,14 @@ function setProducts(open) {
   ddButton.setAttribute('aria-expanded', String(open));
 }
 const wide = matchMedia('(min-width: 981px)');
-ddButton.onclick = () => { dd.removeAttribute('data-shut'); setProducts(wide.matches || !dd.hasAttribute('data-open')); };
-dd.addEventListener('mouseenter', () => { if (wide.matches) { dd.removeAttribute('data-shut'); setProducts(true); } });
+ddButton.onclick = event => setProducts((wide.matches && event.detail > 0) || !dd.hasAttribute('data-open'));
+dd.addEventListener('mouseenter', () => { if (wide.matches) { setProducts(true); } });
 dd.addEventListener('mouseleave', () => { if (wide.matches) setProducts(false); });
-dd.addEventListener('focusout', event => { if (!dd.contains(event.relatedTarget)) { dd.removeAttribute('data-shut'); setProducts(false); } });
+dd.addEventListener('focusout', event => { if (!dd.contains(event.relatedTarget)) { setProducts(false); } });
 dd.addEventListener('keydown', event => {
   if (event.key !== 'Escape' || !dd.hasAttribute('data-open')) return;
   event.stopPropagation();
-  setProducts(false); dd.setAttribute('data-shut', ''); ddButton.focus();
+  setProducts(false); ddButton.focus();
 });
 
 const tabs = [...document.querySelectorAll('.slider .tab')];

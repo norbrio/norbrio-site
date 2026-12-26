@@ -147,9 +147,8 @@
     "card_only": true,
     "accent": "#252729",
     "icon": "list",
-    "tagline": "Prepare a bill of quantities for your project. Contact us to hear when it is available.",
-    "cta": "Ask about BOQ",
-    "mail_subject": "BOQ",
+    "tagline": "Prepare a bill of quantities for your project. Leave your e-mail to hear when it is available.",
+    "cta": "Get notified",
     "ai": "Planned: ask your own AI assistant about your quantities"
   }
 ]

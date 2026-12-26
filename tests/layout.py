@@ -112,7 +112,7 @@ def home(page, width):
     assert "15 January 2027" in page.locator("#products").inner_text()
     card = page.locator(".pcard", has_text=boq["name"])
     assert card.count() == 1 and boq["tagline"] in card.inner_text()
-    assert card.get_attribute("href") == "mailto:support@norbrio.eu?subject=BOQ"
+    assert card.get_attribute("href") == "notify.html?product=boq"
     assert page.locator(".strip b").all_text_contents() == ["MEP", "BIM", "Revit", "AutoCAD", "Code + AI"]
     assert page.locator(".pcard .ai").count() == 2
     menu(page, width)
@@ -190,6 +190,33 @@ def contact(page):
     assert seen[-1]["website"] == "" and len(seen) == 2
 
 
+def notify(page):
+    picks = page.locator("[name=products]")
+    soon = [p["id"] for p in products if p["status"] == "coming_soon"]
+    assert picks.evaluate_all("e => e.map(x => x.value)") == soon
+    assert page.locator("[name=products]:checked").count() == 0
+    page.locator("#nt-email").fill("example@example.invalid")
+    page.locator("form button").click()
+    assert page.locator("fieldset .field-err").is_visible()
+    page.goto(page.url.split("?")[0] + "?product=boq")
+    assert page.locator("[name=products]:checked").evaluate_all("e => e.map(x => x.value)") == ["boq"]
+    seen, status = [], [503]
+
+    def api(route):
+        seen.append(route.request.post_data_json)
+        route.fulfill(status=status[0], json={"ok": status[0] == 200})
+    page.route("https://license.norbrio.eu/v1/notify", api)
+    page.locator("#nt-email").fill("example@example.invalid")
+    page.locator("form button").click()
+    page.locator(".form-bad").wait_for(state="visible")
+    picks.first.check()
+    status[0] = 200
+    page.locator("form button").click()
+    page.locator(".form-ok").wait_for(state="visible")
+    assert seen[-1] == {"website": "", "email": "example@example.invalid", "products": soon} and len(seen) == 2
+    assert page.locator("form button").inner_text() == "Notify me"
+
+
 def offline(route):
     if route.request.url.startswith("http://127.0.0.1:8765/"):
         route.continue_()
@@ -231,6 +258,8 @@ if __name__ == "__main__":
                         cad(page, width)
                     elif path.stem == "contact":
                         contact(page)
+                    elif path.stem == "notify":
+                        notify(page)
                 except Exception as error:
                     import traceback
                     traceback.print_exc()

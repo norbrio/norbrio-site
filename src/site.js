@@ -90,12 +90,33 @@ for (const strip of document.querySelectorAll('.pgrid, .why')) {
 
 const contact = document.querySelector('form.form-card');
 if (contact) {
-  contact.onsubmit = event => {
+  const button = contact.querySelector('[type=submit]');
+  const sent = contact.querySelector('.form-ok');
+  const failed = contact.querySelector('.form-bad');
+  contact.onsubmit = async event => {
     event.preventDefault();
-    const values = new FormData(contact);
-    const body = [values.get('message'), values.get('name'), values.get('email')].join('\n\n');
-    location.href = 'mailto:' + contact.dataset.mailto + '?subject=' +
-      encodeURIComponent(values.get('topic')) + '&body=' + encodeURIComponent(body);
-    contact.querySelector('.form-ok').style.display = 'flex';
+    if (button.disabled) return;
+    button.disabled = true;
+    button.textContent = 'Sending…';
+    sent.style.display = 'none';
+    failed.hidden = true;
+    let ok = false;
+    try {
+      const response = await fetch(contact.dataset.api, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(Object.fromEntries(new FormData(contact))),
+        signal: AbortSignal.timeout(30000)
+      });
+      ok = response.ok;
+    } catch {}
+    button.disabled = false;
+    button.textContent = 'Send message';
+    if (ok) {
+      contact.reset();
+      sent.style.display = 'flex';
+    } else {
+      failed.hidden = false;
+    }
   };
 }

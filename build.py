@@ -445,18 +445,20 @@ def contact_page():
     <a href="security.html" style="--c:var(--green);--c-l:var(--green-l)"><span class="ii"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><div><b>Security and support policy</b><span>Supported versions and how to report a security issue.</span></div></a>
     <a href="legal-notice.html" style="--c:var(--amber);--c-l:var(--amber-l)"><span class="ii"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z M14 3v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><div><b>Legal notice</b><span>Company details (Aviso legal).</span></div></a>
   </div>
-  <form action="mailto:{E(SITE["support"])}" method="post" enctype="text/plain" autocomplete="off" class="form-card reveal" data-d="120" data-mailto="{E(SITE["support"])}" data-subject="Contact">
+  <form action="mailto:{E(SITE["support"])}" method="post" enctype="text/plain" autocomplete="off" class="form-card reveal" data-d="120" data-api="https://license.norbrio.eu/v1/contact">
+    <div class="trap" aria-hidden="true"><label for="ct-web">Leave this empty</label><input id="ct-web" name="website" tabindex="-1" autocomplete="off"></div>
     <div class="fgrid">
-      <div><label for="ct-name">Your name</label><input id="ct-name" name="name" data-label="Name" autocomplete="name" required><p class="field-err">Enter your name</p></div>
+      <div><label for="ct-name">Your name</label><input id="ct-name" name="name" maxlength="100" data-label="Name" autocomplete="name" required><p class="field-err">Enter your name</p></div>
       <div><label for="ct-email">E-mail</label><input id="ct-email" name="email" type="email" data-label="E-mail" autocomplete="email" placeholder="name@company.com" required><p class="field-err">Enter a valid e-mail</p></div>
       <div class="full"><label for="ct-topic">Topic</label><select id="ct-topic" name="topic" data-label="Topic"><option>Licence or payment</option><option>Bug report</option><option>Team or office licences</option><option>Custom tool request</option><option>Something else</option></select></div>
-      <div class="full"><label for="ct-msg">Message</label><textarea id="ct-msg" name="message" data-label="Message" placeholder="For a bug, include the tool version and your Revit or AutoCAD version." required></textarea><p class="field-err">Write a short message</p></div>
+      <div class="full"><label for="ct-msg">Message</label><textarea id="ct-msg" name="message" maxlength="5000" data-label="Message" placeholder="For a bug, include the tool version and your Revit or AutoCAD version." required></textarea><p class="field-err">Write a short message</p></div>
     </div>
     <div class="form-foot">
-      <p>This opens your e-mail app. This form does not store your message. Norbrio handles team and custom requests by email and invoices them directly. See our <a href="privacy.html">Privacy Policy</a>.</p>
-      <button class="btn primary" type="submit">Open email app</button>
+      <p>Your message goes straight to {E(SITE["support"])}. We reply to the e-mail address you enter. Norbrio handles team and custom requests by e-mail and invoices them directly. See our <a href="privacy.html">Privacy Policy</a>.</p>
+      <button class="btn primary" type="submit">Send message</button>
     </div>
-    <div class="form-ok" role="status"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12l4 4 10-10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Your e-mail app should open now. Press Send there to finish.</div>
+    <div class="form-ok" role="status"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12l4 4 10-10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Message sent. We reply within two working days.</div>
+    <p class="form-bad" role="alert" hidden>Your message was not sent. Please try again, or write to <a href="mailto:{E(SITE["support"])}">{E(SITE["support"])}</a>.</p>
   </form>
 </div></section>
 </main>'''

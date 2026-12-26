@@ -1,0 +1,79 @@
+"""Exercise the actual builder in isolation. No real downloads or checkout."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+
+def run(expected=None):
+    (src / "products.json").write_text(json.dumps(products), encoding="utf-8")
+    env = os.environ.copy()
+    env.pop("LOADBRIO_PREVIEW", None)
+    result = subprocess.run([sys.executable, "-X", "utf8", "build.py"], cwd=root,
+                            env=env, capture_output=True, encoding="utf-8")
+    if expected:
+        assert result.returncode and "Loadbrio release blocked: " + expected in result.stderr, result.stderr
+        print("Blocked:", expected)
+    else:
+        assert not result.returncode, result.stderr
+
+
+with tempfile.TemporaryDirectory() as temp:
+    root = Path(temp)
+    src = root / "src"
+    shutil.copy("build.py", root)
+    for folder in ("fonts", "downloads", "legal"):
+        (src / folder).mkdir(parents=True)
+    for asset in ("style.css", "site.js", "favicon.ico", "favicon.svg", "og.jpg"):
+        (src / asset).touch()
+    site = dict(cname="example.invalid", description="Test", owner="Fixture Owner",
+                legal_updated="test", address="", nie="", support="support@example.invalid", paddle_token="dummy")
+    (src / "site.json").write_text(json.dumps(site))
+    products = json.loads(Path("src/products.json").read_text(encoding="utf-8"))
+    p = next(item for item in products if item["id"] == "loadbrio")
+    msi = "downloads/Loadbrio-test.msi"
+    content = b"fixture only"
+    (src / msi).write_bytes(content)
+    download = dict(file=msi, size_kb=1, sha256=hashlib.sha256(content).hexdigest())
+    prices = dict(monthly="pri_" + "a"*26, annual="pri_" + "b"*26)
+    p.update(status="available", sales_open=True, tested_versions=["2099"], version="test",
+             download=download, paddle=prices, points=["Fixture feature"])
+    for key in ("terms", "eula"):
+        (src / "legal" / p[key]).write_text("<!-- title: Fixture -->Fixture")
+    run()
+    dist = root / "dist"
+    page = (dist / "loadbrio.html").read_text(encoding="utf-8")
+    home = (dist / "index.html").read_text(encoding="utf-8")
+    assert "loadbrio.html" in (dist / "sitemap.xml").read_text()
+    assert "For AutoCAD, coming soon" not in home and p["eta"] not in home
+    assert home.count("View plans") >= 2 and "Loadbrio are available now" in home
+    assert "noindex" not in page and page.count('data-price="') == 2 and msi in page
+    assert "Planned: AI assistance" in page
+    for target, key, reason in (
+        (p, "tested_versions", "tested AutoCAD versions"),
+        (p, "download", "MSI file"), (download, "size_kb", "MSI size"),
+        (download, "sha256", "MSI SHA-256"), (prices, "monthly", "monthly price"),
+        (prices, "annual", "annual price"),
+    ):
+        value = target.pop(key)
+        run(reason)
+        target[key] = value
+    for key in ("terms", "eula"):
+        path = src / "legal" / p[key]
+        body = path.read_bytes()
+        path.unlink()
+        run(p[key])
+        path.write_bytes(body)
+    (src / msi).write_bytes(b"tampered")
+    run("MSI SHA-256")
+    (src / msi).unlink()
+    run("MSI file")
+    (src / msi).write_bytes(content)
+    for word in ("TBD", "Planned", "pending", "Review only"):
+        p["points"] = [word]
+        run("unfinished page")
+        print("Rejected", word)

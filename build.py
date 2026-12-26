@@ -6,12 +6,19 @@ new changelog line, price), run `python3 build.py`, commit, push.
 Every page is generated, so header, footer, prices and legal links stay
 consistent across all products.
 """
+import hashlib, os
 import json, html, pathlib, shutil, re, datetime
 
 ROOT = pathlib.Path(__file__).parent
 SRC, DIST = ROOT / "src", ROOT / "dist"
 SITE = json.loads((SRC / "site.json").read_text(encoding="utf-8"))
 PRODUCTS = json.loads((SRC / "products.json").read_text(encoding="utf-8"))
+LOAD = next(p for p in PRODUCTS if p["id"] == "loadbrio")
+PREVIEW = os.environ.get("LOADBRIO_PREVIEW") == "1"
+RELEASE = LOAD.get("sales_open") and not PREVIEW
+if PREVIEW:
+    LOAD = dict(LOAD, status="coming_soon", sales_open=False, preview=True)
+    PRODUCTS = [LOAD if p["id"] == "loadbrio" else p for p in PRODUCTS]
 LIVE = [p for p in PRODUCTS if p.get("status") in ("available", "beta")]
 SOON = [p for p in PRODUCTS if p.get("status") == "coming_soon"]
 SOON_PAGES = [p for p in SOON if not p.get("card_only")]  # card_only: homepage card, no product page
@@ -52,7 +59,8 @@ def seller():
     s = SITE
     return f"{s['owner']}, self-employed (autónomo), tax ID (NIE) {s['nie']}, {s['address']}"
 
-PRODUCTS_MENU = '''<div class="dd"><button type="button" aria-expanded="false" aria-controls="products-menu">Products<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="dd-menu" id="products-menu"><a href="cadcleaner.html"><span class="mi"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 25l9-9m-2-2l9-9M12 18l-6 7h9l4-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>CadCleaner</b><small>For Revit</small></span></a><a href="loadbrio.html"><span class="mi"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M14 6a3 3 0 0 1 6 0v12a6 6 0 1 1-6 0z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M17 12v9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span><b>Loadbrio</b><small>For AutoCAD, coming soon</small></span></a><a href="index.html#products"><span class="mi"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 9h2M7 16h2M7 23h2M13 9h12M13 16h12M13 23h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span><b>Norbrio BOQ</b><small>Coming soon</small></span></a></div></div>'''
+availability = '' if RELEASE else ', coming soon'
+PRODUCTS_MENU = f'''<div class="dd"><button type="button" aria-expanded="false" aria-controls="products-menu">Products<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="dd-menu" id="products-menu"><a href="cadcleaner.html"><span class="mi"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 25l9-9m-2-2l9-9M12 18l-6 7h9l4-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>CadCleaner</b><small>For Revit</small></span></a><a href="loadbrio.html"><span class="mi"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M14 6a3 3 0 0 1 6 0v12a6 6 0 1 1-6 0z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M17 12v9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span><b>Loadbrio</b><small>For AutoCAD{availability}</small></span></a><a href="index.html#products"><span class="mi"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 9h2M7 16h2M7 23h2M13 9h12M13 16h12M13 23h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span><b>Norbrio BOQ</b><small>Coming soon</small></span></a></div></div>'''
 
 
 LOCKUP = '<svg class="lockup" viewBox="0 0 1250 296" aria-hidden="true"><g transform="translate(-585 -306)"><path fill="currentColor" d="M593 406L651 375L706 412V346L766 316V594H706V474L653 440V594H593Z"/><path fill="none" stroke="#BBA27B" stroke-width="13" d="M764 317L955 430M904.5 346V594"/></g><g transform="translate(118 -742) scale(.95 1.35)"><path fill="none" stroke="currentColor" stroke-width="12" stroke-linejoin="miter" d="M495.5 682a40 25.5 0 1 0 80 0a40 25.5 0 1 0-80 0M636 656.5H696C716 656.5 716 682.5 696 682.5H641M666 683L708 711M779.5 656.5H835C852 656.5 852 680.5 835 680.5H779.5M835 680.5C855 680.5 855 706.5 835 706.5H779.5V652M907 656.5H967C987 656.5 987 682.5 967 682.5H912M937 683L979 711M1043 652V711M1100.5 682a40 25.5 0 1 0 80 0a40 25.5 0 1 0-80 0"/><path fill="currentColor" d="M355 711V652H366L431 703V652H440V711H429L364 660V711Z"/></g></svg>'
@@ -74,11 +82,11 @@ def footer():
   <div><a href="privacy.html">Privacy Policy</a><a href="security.html">Security &amp; Support Policy</a><a href="legal-notice.html">Legal Notice (Aviso legal)</a><span>© {datetime.date.today().year} Norbrio. Autodesk, Revit and AutoCAD are registered trademarks of Autodesk, Inc. Norbrio is not affiliated with or endorsed by Autodesk.</span></div>
 </div></footer>'''
 
-def page(title, body, desc="", script="", *, path):
+def page(title, body, desc="", script="", *, path, review=False, styles=""):
     root = "https://" + SITE["cname"] + "/"
     url = E(root + path)
     description = E(desc or SITE["description"])
-    hidden = SITE.get("noindex") or path == "thank-you.html"
+    hidden = review or SITE.get("noindex") or path == "thank-you.html"
     return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -103,7 +111,7 @@ def page(title, body, desc="", script="", *, path):
 <meta name="twitter:description" content="{description}">
 <meta name="twitter:image" content="{E(root)}og.jpg">
 {'<meta name="robots" content="noindex, nofollow">' if hidden else ''}
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css">{styles}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -117,33 +125,54 @@ def page(title, body, desc="", script="", *, path):
 '''
 
 def buy_button(p, plan):
+    if p.get("preview"):
+        return f'<button type="button" class="btn primary" disabled>Buy {plan}</button>'
     pid = p.get("paddle", {}).get(plan)
     if SITE.get("paddle_token") and pid and p.get("sales_open"):
         return f'<button class="btn primary buy" type="button" data-price="{pid}">Buy {plan}</button>'
     return '<span class="btn soon" aria-disabled="true">Coming soon</span>'
 
+def legal_link(p, key, label):
+    path = p[key]
+    if p.get("preview") and not (SRC / "legal" / path).is_file():
+        return f'<span aria-disabled="true" data-target="{E(path)}">{label} (pending)</span>'
+    return f'<a href="{E(path)}">{label}</a>'
+
+
 def plans(p):
+    transfer = f'<li>{E(p["transfer"])}</li>' if p.get("transfer") else ""
+    extra = ""
+    if p.get("notice"):
+        extra = (f'<div><h2 style="font-size:1.1rem">{E(p["notice_title"])}</h2><p>{E(p["notice"])}</p></div>'
+                 f'<p class="small">{p["trial_days"]}-day free trial {E(p["trial_detail"])}</p>')
+    savings = p["price_month"] * 12 - p["price_year"]
+    amount = f'<p>Save {euro(savings)} a year</p>' if p.get("notice") else ""
     save = round(100 - p["price_year"] / (p["price_month"] * 12) * 100)
-    return f'''<div class="plans">
+    return f'''{extra}<div class="plans">
     <div class="plan"><h3>Monthly</h3><div class="price">{euro(p['price_month'])} <small>/ month</small></div>
-      <ul><li>1 licence for 1 computer</li><li>All updates while subscribed</li><li>Renews every month. Manage or cancel in <a href="{ACCOUNT_URL}">My account</a>.</li></ul>
+      <ul><li>{E(p['licence'])}</li><li>All updates while subscribed</li><li>Renews every month. Manage or cancel in <a href="{ACCOUNT_URL}">My account</a>.</li></ul>
       {buy_button(p, "monthly")}</div>
-    <div class="plan best"><span class="tag">Save {save}%</span><h3>Annual</h3><div class="price">{euro(p['price_year'])} <small>/ year</small></div>
-      <ul><li>1 licence for 1 computer</li><li>All updates while subscribed</li><li>Move the licence to a new computer</li><li>Renews every year. Manage or cancel in <a href="{ACCOUNT_URL}">My account</a>.</li></ul>
+    <div class="plan best"><span class="tag">Save {save}%</span><h3>Annual</h3><div class="price">{euro(p['price_year'])} <small>/ year</small></div>{amount}
+      <ul><li>{E(p['licence'])}</li><li>All updates while subscribed</li>{transfer}<li>Renews every year. Manage or cancel in <a href="{ACCOUNT_URL}">My account</a>.</li></ul>
       {buy_button(p, "annual")}</div>
   </div>
   <p class="renew-note small"><strong>How renewal works:</strong> Your subscription renews automatically until you cancel. To cancel, open <a href="{ACCOUNT_URL}">My account</a> and choose <strong>Manage subscription</strong>, or use the link in your Paddle receipt. You keep access until the end of the period already paid. The new key is picked up by the add-in on its own.</p>
-  <p class="muted small">{p['trial_days']}-day free trial. Prices in euros, including VAT for customers in the EU; for other countries the checkout shows any sales tax that applies. Payments are processed by Paddle.com, our online reseller and Merchant of Record. By buying you accept the <a href="terms.html">Terms of Sale</a> and the <a href="eula.html">End User Licence Agreement</a>. 15-day money-back guarantee on your first purchase — see the <a href="refund.html">Refund Policy</a>.</p>'''
+  <p class="muted small">{p['trial_days']}-day free trial. Prices in euros, including VAT for customers in the EU; for other countries the checkout shows any sales tax that applies. Payments are processed by Paddle.com, our online reseller and Merchant of Record. By buying you accept the {legal_link(p, 'terms', 'Terms of Sale')} and the {legal_link(p, 'eula', 'End User Licence Agreement')}. {E(p['refund'])} — see the <a href="refund.html">Refund Policy</a>.</p>'''
 
 def download_block(p):
+    if p.get("preview"):
+        return '<button class="btn" type="button" disabled>Download free trial</button>'
     d = p.get("download")
     if not d or not p.get("sales_open"):
         return ""
-    return f'''<p class="dl"><a class="btn" href="{d['file']}" download>Download free trial (MSI, {d['size_kb']} KB)</a></p>
-  <p class="muted small">Version {E(p['version'])} for Windows. Includes a {p['trial_days']}-day free trial; by installing you accept the <a href="eula.html">End User Licence Agreement</a>.</p>
-  <div class="install-tip small">&#10003; Installs in about a minute, no admin rights needed.
+    link = f'''<p class="dl"><a class="btn" href="{d['file']}" download>Download free trial (MSI, {d['size_kb']} KB)</a></p>
+  <p class="muted small">Version {E(p['version'])} for Windows. Includes a {p['trial_days']}-day free trial; by installing you accept the {legal_link(p, 'eula', 'End User Licence Agreement')}.</p>'''
+    if d.get("sha256"):
+        return link + f'<p class="small" style="overflow-wrap:anywhere">SHA-256: {E(d["sha256"])}</p>'
+    return link + f'''
+  <div class="install-tip small">&#10003; {E(p['install_tip'])}
     <details><summary>First install: two quick clicks</summary>
-    Windows may say <em>"Windows protected your PC"</em>: click <strong>More info</strong> &rarr; <strong>Run anyway</strong>. In Revit, choose <strong>Always Load</strong> once.</details></div>'''
+    Windows may say <em>"Windows protected your PC"</em>: click <strong>More info</strong> &rarr; <strong>Run anyway</strong>. {E(p['install_action'])} <strong>{E(p['install_choice'])}</strong> once.</details></div>'''
 
 def checkout_script(p):
     """Paddle.js overlay checkout. Loaded only on product pages and only when a live token is set."""
@@ -220,7 +249,29 @@ def guide_block(p):
     gallery = f'<h2 id="screenshots">Screenshots</h2><div class="shots">{shots}</div>' if shots else ""
     return f'{gallery}<h2 id="guide">Getting started</h2><ol class="guide">{steps}</ol>'
 
-def product_page(p):
+# Only the sales page needs these rules. Keep the shared stylesheet byte-stable.
+SALES_STYLE = """<style>
+.pp-top{grid-template-rows:auto 1fr}
+.buy-card button:disabled{opacity:.68;cursor:not-allowed}
+.workflow{display:grid;gap:24px;min-width:0}
+.workflow section{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,3vw,36px)}
+.workflow li{margin:12px 0;line-height:1.55}
+.workflow ol,.workflow ul{padding-left:1.4em}
+.workflow p{margin:16px 0}
+@media(min-width:1001px){.buy-card{grid-column:2;grid-row:1/3}}
+</style>"""
+
+
+def product_details(p):
+    if p.get("install"):
+        points = "".join(f"<li>{E(v)}</li>" for v in p["points"])
+        steps = "".join(f"<li>{E(v)}</li>" for v in p["install"])
+        confirm = " (to be confirmed)" if p.get("preview") else ""
+        return f'''<div class="workflow"><section id="features">
+<h2 class="pp-h2">What it does{confirm}</h2><ul>{points}</ul><p>{E(p["ai"])}</p>
+<a href="professional-use.html">Professional Use Notice</a></section>
+<section><h2 class="pp-h2">Installation</h2><ol>{steps}</ol>
+<p>{legal_link(p, "eula", "Loadbrio EULA")} · {legal_link(p, "terms", "Loadbrio Terms")} · <a href="privacy.html">Privacy</a> · <a href="contact.html">Contact support</a></p></section></div>'''
     features = "".join(
         f"<article><h3>{E(title)}</h3><p>{E(detail)}</p></article>"
         for title, detail in p["features"]
@@ -229,43 +280,62 @@ def product_page(p):
         f"<h3>{E(v)} · {E(date)}</h3><p>{E(note)}</p>"
         for v, date, note in p["changelog"]
     )
+    return f'''<section class="pp-sec alt" id="features"><div class="wrap"><h2 class="pp-h2">What it does</h2>{features}
+<div class="safe"><div><h3>{E(p["safety_title"])}</h3><p>{E(p["safety"])}</p></div><div><h3>Model data and licensing</h3><p>{E(p["privacy"])} See our <a href="privacy.html">Privacy Policy</a>.</p></div></div></div></section><section class="pp-sec"><div class="wrap">{guide_block(p)}</div></section><section class="pp-sec alt" id="changes"><div class="wrap"><h2 class="pp-h2">Release notes</h2>{log}<a href="contact.html">Contact support</a></div></section>'''
+
+
+def product_page(p):
+    review = p.get("preview", False)
+    lead = p.get("lead", p["summary"])
+    details = product_details(p)
+    compact = bool(p.get("install"))
+    version = "Review only" if review else "v" + p["version"]
+    if p.get("notice"):
+        versions = ", ".join(map(str, p["tested_versions"])) or "TBD, only as tested"
+        requirements = f'Windows and {p["host"]}. Versions: {versions}'
+        facts = f'<li><b>{E(p["licence"])}</b></li><li>{E(p["refund"])}</li>'
+    else:
+        requirements = p["requirements"]
+        facts = "\n            ".join(
+            f'<li><b>{E(label)}</b>' + (f'<span>{E(detail.format(**p["download"]))}</span>' if detail else "") + "</li>"
+            for label, detail in p["facts"])
+    badges = f'''<li><span class="pill live">{E(version)}</span></li>
+            <li>{E(requirements)}</li>'''
+    if p.get("badge"):
+        badges += f'\n            <li>{E(p["badge"])}</li>'
     body = f'''<main id="main" class="pp" data-product>
 
 
 <section class="pp-head">
   <span class="blob b1"></span><span class="blob b2" style="background:#eae6de"></span>
   <div class="wrap">
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html#products">Products</a><span aria-hidden="true">/</span><span aria-current="page">CadCleaner</span></nav>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html#products">Products</a><span aria-hidden="true">/</span><span aria-current="page">{E(p["name"])}</span></nav>
     <div class="pp-top">
       <div class="pp-id">
-        <span class="pp-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 25l9-9m-2-2l9-9M12 18l-6 7h9l4-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="pp-icon" aria-hidden="true"><svg viewBox="0 0 32 32">{ICONS[p["icon"]]}</svg></span>
         <div class="pp-title">
-          <h1>CadCleaner</h1>
-          <p class="pp-by">by <a href="index.html#why">Norbrio</a> &#183; add-in for Autodesk Revit </p>
+          <h1>{E(p["name"])}</h1>
+          <p class="pp-by">by <a href="index.html#why">Norbrio</a> &#183; add-in for {E(p["host"])} </p>
           <ul class="pp-badges" aria-label="At a glance">
-            <li><span class="pill live">v{E(p["version"])}</span></li>
-            <li>{E(p["revit"])}</li>
-            <li>No admin rights</li>
+            {badges}
           </ul>
-          <p class="pp-lead">{E(p["summary"])}</p>
+          <p class="pp-lead">{E(lead)}</p>
           <ul class="pp-facts">
-            <li><b>{E(p["undo"])}</b></li>
-            <li><b>~1 minute</b><span>to install, {p["download"]["size_kb"]} KB</span></li>
-            <li><b>15 days</b><span>money-back guarantee, first purchase</span></li>
+            {facts}
           </ul>
         </div>
       </div>
 
-      <aside class="buy-card" id="pricing" aria-label="Buy CadCleaner">
-        {plans(p)}{download_block(p)}</aside>
+      <aside class="buy-card" id="pricing" aria-label="Buy {E(p["name"])}">
+        {plans(p)}{download_block(p)}</aside>{details if compact else ""}
     </div>
   </div>
 </section>
 
 
-<section class="pp-sec alt" id="features"><div class="wrap"><h2 class="pp-h2">What it does</h2>{features}
-<div class="safe"><div><h3>Review before cleanup.</h3><p>See which CAD files, views and sheets are affected before anything is removed. Save a backup first, and check the result before you save the model.</p></div><div><h3>Model data and licensing</h3><p>CadCleaner processes your model locally. Activation and automatic licence renewal use an online service. See our <a href="privacy.html">Privacy Policy</a>.</p></div></div></div></section><section class="pp-sec"><div class="wrap">{guide_block(p)}</div></section><section class="pp-sec alt" id="changes"><div class="wrap"><h2 class="pp-h2">Release notes</h2>{log}<a href="contact.html">Contact support</a></div></section></main>'''
-    return page("CadCleaner for Revit | Norbrio", body, p["summary"], checkout_script(p), path=p["id"] + ".html")
+{"" if compact else details}</main>'''
+    return page(p["page_title"], body, lead, checkout_script(p), path=p["id"] + ".html",
+                review=review, styles=SALES_STYLE if compact else "")
 
 
 def soon_page(p):
@@ -287,6 +357,11 @@ def index_page():
     catalogue = {item["id"]: item for item in PRODUCTS}
     p, load, boq = (catalogue[key] for key in ("cadcleaner", "loadbrio", "boq"))
     cad_points = "".join(f"<li>{E(v)}</li>" for v in (p["features"][0][0], p["undo"], p["features"][2][0]))
+    badge = '<span class="pill live">Available</span>' if RELEASE else f'<span class="pill soon">{E(load["eta"])}</span>'
+    card_badge = badge if RELEASE else '<span class="pill soon">Coming soon</span>'
+    card_price = f'From {euro(load["price_month"])} / month' if RELEASE else "Expected " + E(load["eta"])
+    intro = ("CadCleaner and Loadbrio are available now. Norbrio BOQ is in development."
+             if RELEASE else "CadCleaner is available now. Loadbrio and Norbrio BOQ are in development.")
     load_points = "".join(f"<li>{E(v)}</li>" for v in load["points"])
     body = f'''<main id="main">
 
@@ -305,7 +380,7 @@ def index_page():
           </div>
           <div class="stage"><div class="window"><ul class="range">
             <li><span class="mi"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 25l9-9m-2-2l9-9M12 18l-6 7h9l4-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>CadCleaner</b><small>CAD files in Revit models</small></span><span class="pill live">Available</span></li>
-            <li><span class="mi"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M14 6a3 3 0 0 1 6 0v12a6 6 0 1 1-6 0z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M17 12v9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span><b>Loadbrio</b><small>HVAC loads in AutoCAD, AI planned</small></span><span class="pill soon">{E(load["eta"])}</span></li>
+            <li><span class="mi"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M14 6a3 3 0 0 1 6 0v12a6 6 0 1 1-6 0z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M17 12v9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span><b>Loadbrio</b><small>HVAC loads in AutoCAD{"" if RELEASE else ", AI planned"}</small></span>{badge}</li>
             <li><span class="mi"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 9h2M7 16h2M7 23h2M13 9h12M13 16h12M13 23h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span><b>Norbrio BOQ</b><small>Bill of Quantities, AI link planned</small></span><span class="pill soon">Coming soon</span></li>
             <li><span class="mi"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 7v18M7 16h18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span><b>Your tool</b><small>Made for your team</small></span><span class="pill soon">On request</span></li>
           </ul></div></div>
@@ -328,14 +403,14 @@ def index_page():
 
         <div class="slide hero-grid" role="tabpanel" aria-roledescription="slide" aria-label="3 of 4: Loadbrio">
           <div>
-            <p class="eyebrow"><span class="picon" style="--accent:var(--blue)"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M14 6a3 3 0 0 1 6 0v12a6 6 0 1 1-6 0z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M17 12v9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span><b style="color:var(--ink)">Loadbrio</b> for AutoCAD</span><span class="pill soon">{E(load["eta"])}</span></p>
+            <p class="eyebrow"><span class="picon" style="--accent:var(--blue)"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M14 6a3 3 0 0 1 6 0v12a6 6 0 1 1-6 0z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M17 12v9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span><b style="color:var(--ink)">Loadbrio</b> for AutoCAD</span>{badge}</p>
             <h2 class="display">{E(load["tagline"])}</h2>
-            <p class="lead">{E(load["summary"])}</p>
-            <div class="cta"><a class="btn blue" href="loadbrio.html">Get notified at launch</a></div>
+            <p class="lead">{E(load["lead"] if RELEASE else load["summary"])}</p>
+            <div class="cta"><a class="btn blue" href="loadbrio.html">{"View plans" if RELEASE else "Get notified at launch"}</a></div>
           </div>
           <div class="stage">
             <div class="window" style="padding:clamp(20px,4vw,48px)">
-              <h3>Planned features</h3>
+              <h3>{"Features" if RELEASE else "Planned features"}</h3>
               <ul style="padding:1em;line-height:1.75">{load_points}</ul>
               <a href="professional-use.html">Professional Use Notice</a>
             </div>
@@ -385,7 +460,7 @@ def index_page():
 
 <section class="band" id="products"><div class="wrap">
   <div class="section-row">
-    <div class="section-head reveal"><span class="kicker" style="--k:var(--red)">Products</span><h2>Plugins for MEP work</h2><p>CadCleaner is available now. Loadbrio and Norbrio BOQ are in development.</p></div>
+    <div class="section-head reveal"><span class="kicker" style="--k:var(--red)">Products</span><h2>Plugins for MEP work</h2><p>{intro}</p></div>
   </div>
   <div class="pgrid" tabindex="0" role="group" aria-label="Plugins">
     <a class="pcard reveal" href="cadcleaner.html">
@@ -395,11 +470,11 @@ def index_page():
       <div class="pcard-foot"><span class="card-price">from <b>{euro(p["price_month"])}</b>/month</span><span class="card-cta">Explore &rarr;</span></div>
     </a>
     <a class="pcard blue reveal" data-d="100" href="loadbrio.html">
-      <div class="pcard-top"><span class="picon" style="--accent:var(--blue)"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M14 6a3 3 0 0 1 6 0v12a6 6 0 1 1-6 0z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M17 12v9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><div><h3>Loadbrio</h3><span class="chip">AutoCAD &#183; HVAC loads</span></div><span class="pill soon">Coming soon</span></div>
+      <div class="pcard-top"><span class="picon" style="--accent:var(--blue)"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M14 6a3 3 0 0 1 6 0v12a6 6 0 1 1-6 0z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M17 12v9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><div><h3>Loadbrio</h3><span class="chip">AutoCAD &#183; HVAC loads</span></div>{card_badge}</div>
       <p>{E(load["tagline"])}</p>
       <p class="ai"><b>AI</b>{E(load["ai"])}</p>
-      <p style="font-size:15px">{E(load["summary"].rsplit(". ", 1)[-1])}</p>
-      <div class="pcard-foot"><span class="card-price">Expected {E(load["eta"])}</span><span class="card-cta">Get notified &rarr;</span></div>
+      <p style="font-size:15px">{E(load["notice"])}</p>
+      <div class="pcard-foot"><span class="card-price">{card_price}</span><span class="card-cta">{"View plans" if RELEASE else "Get notified"} &rarr;</span></div>
     </a>
     {teaser_card(boq)}
   </div>
@@ -509,7 +584,44 @@ def check_output(root):
                 raise SystemExit(f"Unexpected seller identity in {path.name}")
 
 
+def check_loadbrio(p, src):
+    def require(ok, item):
+        if not ok:
+            raise SystemExit("Loadbrio release blocked: " + item)
+
+    require(bool(p.get("sales_open")) == (p["status"] == "available"), "status and sales_open disagree")
+    if not p.get("sales_open"):
+        return
+    versions = p.get("tested_versions")
+    require(isinstance(versions, list) and versions and all(
+        re.fullmatch(r"20\d\d", str(v)) for v in versions), "tested AutoCAD versions")
+    d = p.get("download") or {}
+    name = d.get("file", "")
+    require(re.fullmatch(r"downloads/Loadbrio-[\w.-]+\.msi", name, re.I)
+            and (src / name).is_file(), "MSI file")
+    installer = src / name
+    require(installer.stat().st_size and d.get("size_kb") == (installer.stat().st_size + 1023) // 1024, "MSI size")
+    require(d.get("sha256") == hashlib.sha256(installer.read_bytes()).hexdigest(), "MSI SHA-256")
+    prices = p.get("paddle") or {}
+    for plan in ("monthly", "annual"):
+        require(re.fullmatch(r"pri_[a-z0-9]{26}", prices.get(plan) or ""), plan + " price")
+    require(prices["monthly"] != prices["annual"], "distinct prices")
+    for key in ("eula", "terms"):
+        file = f"loadbrio-{key}.html"
+        require(p.get(key) == file and (src / "legal" / file).is_file()
+                and (src / "legal" / file).stat().st_size, file)
+    require(p.get("install") and len(p["install"]) == 4, "installation steps")
+    require(p.get("points") and all(v.strip() for v in p["points"]), "features")
+    require(p.get("version"), "version")
+    require(p.get("ai") == "Planned: AI assistance", "AI line")
+    rendered = product_page(p).replace("<p>Planned: AI assistance</p>", "", 1)
+    require("coming soon" not in p["page_title"].lower(), "page title")
+    require(not re.search(r"\b(?:TBD|Planned|pending|Review\s+only|to be confirmed)\b",
+                          rendered, re.I), "unfinished page")
+
+
 def main():
+    check_loadbrio(LOAD, SRC)
     check_release_dates(p for p in SRC.rglob("*") if p.suffix.lower() in {".html", ".json", ".css", ".js"} and p.is_file())
     if DIST.exists():
         shutil.rmtree(DIST)
@@ -526,7 +638,7 @@ def main():
     for p in LIVE:
         (DIST / f"{p['id']}.html").write_text(product_page(p), encoding="utf-8")
     for p in SOON_PAGES:
-        (DIST / f"{p['id']}.html").write_text(soon_page(p), encoding="utf-8")
+        (DIST / f"{p['id']}.html").write_text(product_page(p) if p.get("preview") else soon_page(p), encoding="utf-8")
     (DIST / "thank-you.html").write_text(thank_you_page(), encoding="utf-8")
     for f in sorted((SRC / "legal").glob("*.html")):
         title = re.search(r"<!--\s*title:\s*(.*?)\s*-->", f.read_text(encoding="utf-8")).group(1)

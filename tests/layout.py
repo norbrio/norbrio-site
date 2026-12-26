@@ -173,8 +173,21 @@ def contact(page):
     page.keyboard.press("Tab")
     page.keyboard.press("Tab")
     assert page.locator("form button").evaluate("e => e === document.activeElement")
+    seen, status = [], [503]
+
+    def api(route):
+        seen.append(route.request.post_data_json)
+        route.fulfill(status=status[0], json={"ok": status[0] == 200})
+    page.route("https://license.norbrio.eu/v1/contact", api)
     page.keyboard.press("Enter")
+    page.locator(".form-bad").wait_for(state="visible")
+    assert page.locator("#ct-msg").input_value() == "Sample request"
+    status[0] = 200
+    page.locator("form button").click()
     page.locator(".form-ok").wait_for(state="visible")
+    assert page.locator(".form-bad").is_hidden() and page.locator("#ct-msg").input_value() == ""
+    assert seen[-1]["email"] == "example@example.invalid" and seen[-1]["message"] == "Sample request"
+    assert seen[-1]["website"] == "" and len(seen) == 2
 
 
 def offline(route):

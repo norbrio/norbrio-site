@@ -501,3 +501,6 @@ html{scroll-padding-top:82px}
   .range li{gap:8px}
   .range .pill{font-size:11px;padding-inline:7px}
 }
+.trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.form-bad{margin:16px 0 0;font-weight:600}
+.form-bad[hidden]{display:none}

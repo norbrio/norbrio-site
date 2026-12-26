@@ -44,7 +44,7 @@ for path in dist.glob("*.html"):
         if result.fragment:
             assert f'id="{result.fragment}"' in dest.read_text(), (path, target)
 urls = [e.text for e in ET.parse(dist / "sitemap.xml").iterfind(".//{*}loc")]
-expected_urls = {base, base+"cadcleaner.html", base+"contact.html"} | {
+expected_urls = {base, base+"cadcleaner.html", base+"contact.html", base+"notify.html"} | {
     base + p.name for p in Path("src/legal").glob("*.html")}
 assert set(urls) == expected_urls and len(urls) == len(expected_urls)
 assert (dist / "robots.txt").read_text() == f"User-agent: *\nAllow: /\nSitemap: {base}sitemap.xml\n"

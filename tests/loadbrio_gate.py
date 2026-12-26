@@ -35,6 +35,14 @@ with tempfile.TemporaryDirectory() as temp:
     (src / "site.json").write_text(json.dumps(site))
     products = json.loads(Path("src/products.json").read_text(encoding="utf-8"))
     p = next(item for item in products if item["id"] == "loadbrio")
+    dist = root / "dist"
+    p.update(status="coming_soon", sales_open=False)
+    run()
+    home = (dist / "index.html").read_text(encoding="utf-8")
+    notify = 'href="notify.html?product=loadbrio">Get notified at launch</a>'
+    plans = 'href="loadbrio.html">View plans</a>'
+    assert notify in home and plans not in home
+
     msi = "downloads/Loadbrio-test.msi"
     content = b"fixture only"
     (src / msi).write_bytes(content)
@@ -45,11 +53,12 @@ with tempfile.TemporaryDirectory() as temp:
     for key in ("terms", "eula"):
         (src / "legal" / p[key]).write_text("<!-- title: Fixture -->Fixture")
     run()
-    dist = root / "dist"
     page = (dist / "loadbrio.html").read_text(encoding="utf-8")
     home = (dist / "index.html").read_text(encoding="utf-8")
     assert "loadbrio.html" in (dist / "sitemap.xml").read_text()
     assert "For AutoCAD, coming soon" not in home and p["eta"] not in home
+    assert plans in home and notify not in home
+    assert 'Statutory rights are unaffected. See the <a href="refund.html">Refund Policy</a>.' in page
     assert home.count("View plans") >= 2 and "Loadbrio are available now" in home
     assert "noindex" not in page and page.count('data-price="') == 2 and msi in page
     assert "Planned: AI assistance" in page

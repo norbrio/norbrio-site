@@ -43,8 +43,8 @@ def status_pill(p, eta=True):
     return '<span class="pill live">Available</span>'
 
 def teaser_card(p):
-    """Homepage card for an announced product without its own page. Opens an e-mail to support."""
-    return f'''<a class="pcard" href="mailto:{E(SITE['support'])}?subject={E(p['mail_subject'])}">
+    """Homepage card for an announced product without its own page. Opens the launch notice form."""
+    return f'''<a class="pcard" href="notify.html?product={E(p['id'])}">
       <div class="pcard-top">{icon(p)}<div><h3>{E(p['name'])}</h3><span class="chip">{E(p['category'])}</span></div>{status_pill(p, eta=False)}</div>
       <p>{E(p['tagline'])}</p>
       <p class="ai"><b>AI</b>{E(p['ai'])}</p>
@@ -140,6 +140,7 @@ def legal_link(p, key, label):
 
 
 def plans(p):
+    refund_link_intro = " See the" if p["refund"].endswith(".") else " — see the"
     transfer = f'<li>{E(p["transfer"])}</li>' if p.get("transfer") else ""
     extra = ""
     if p.get("notice"):
@@ -157,7 +158,7 @@ def plans(p):
       {buy_button(p, "annual")}</div>
   </div>
   <p class="renew-note small"><strong>How renewal works:</strong> Your subscription renews automatically until you cancel. To cancel, open <a href="{ACCOUNT_URL}">My account</a> and choose <strong>Manage subscription</strong>, or use the link in your Paddle receipt. You keep access until the end of the period already paid. The new key is picked up by the add-in on its own.</p>
-  <p class="muted small">{p['trial_days']}-day free trial. Prices in euros, including VAT for customers in the EU; for other countries the checkout shows any sales tax that applies. Payments are processed by Paddle.com, our online reseller and Merchant of Record. By buying you accept the {legal_link(p, 'terms', 'Terms of Sale')} and the {legal_link(p, 'eula', 'End User Licence Agreement')}. {E(p['refund'])} — see the <a href="refund.html">Refund Policy</a>.</p>'''
+  <p class="muted small">{p['trial_days']}-day free trial. Prices in euros, including VAT for customers in the EU; for other countries the checkout shows any sales tax that applies. Payments are processed by Paddle.com, our online reseller and Merchant of Record. By buying you accept the {legal_link(p, 'terms', 'Terms of Sale')} and the {legal_link(p, 'eula', 'End User Licence Agreement')}. {E(p['refund'])}{refund_link_intro} <a href="refund.html">Refund Policy</a>.</p>'''
 
 def download_block(p):
     if p.get("preview"):
@@ -340,14 +341,13 @@ def product_page(p):
 
 def soon_page(p):
     pts = "".join(f"<li>{E(x)}</li>" for x in p.get("points", []))
-    mail = f"mailto:{E(SITE['support'])}?subject={E(p['id'].capitalize())}"
     body = f'''<main id="main" class="band"><div class="wrap hero-grid">
   <div>
     <p class="eyebrow">{icon(p)}<span>{E(p['name'])} for {E(p['platform'])}</span> {status_pill(p)}</p>
     <h1>{E(p['tagline'])}</h1>
     <p class="lead">{E(p['summary'])}</p>
-    <div class="cta"><a class="btn primary" href="{mail}">Notify me at launch</a><a class="btn" href="index.html#products">See available tools</a></div>
-    <p class="note line">We use your address for one launch e-mail and delete it afterwards. See our <a href="privacy.html">Privacy Policy</a>.</p>
+    <div class="cta"><a class="btn primary" href="notify.html?product={E(p['id'])}">Notify me at launch</a><a class="btn" href="index.html#products">See available tools</a></div>
+    <p class="note line">You get one e-mail when {E(p["name"])} goes on sale. Then we delete your address from the list. See our <a href="privacy.html">Privacy Policy</a>.</p>
   </div>
   <div class="soon-panel"><h2>Planned features</h2><ul class="ticks">{pts}</ul><p>{E(p["ai"])}</p><a href="professional-use.html">Professional Use Notice</a></div>
 </div></main>'''
@@ -358,6 +358,8 @@ def index_page():
     p, load, boq = (catalogue[key] for key in ("cadcleaner", "loadbrio", "boq"))
     cad_points = "".join(f"<li>{E(v)}</li>" for v in (p["features"][0][0], p["undo"], p["features"][2][0]))
     badge = '<span class="pill live">Available</span>' if RELEASE else f'<span class="pill soon">{E(load["eta"])}</span>'
+    load_url, load_label = (("loadbrio.html", "View plans") if RELEASE else
+                            ("notify.html?product=loadbrio", "Get notified at launch"))
     card_badge = badge if RELEASE else '<span class="pill soon">Coming soon</span>'
     card_price = f'From {euro(load["price_month"])} / month' if RELEASE else "Expected " + E(load["eta"])
     intro = ("CadCleaner and Loadbrio are available now. Norbrio BOQ is in development."
@@ -406,7 +408,7 @@ def index_page():
             <p class="eyebrow"><span class="picon" style="--accent:var(--blue)"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M14 6a3 3 0 0 1 6 0v12a6 6 0 1 1-6 0z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M17 12v9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span><b style="color:var(--ink)">Loadbrio</b> for AutoCAD</span>{badge}</p>
             <h2 class="display">{E(load["tagline"])}</h2>
             <p class="lead">{E(load["lead"] if RELEASE else load["summary"])}</p>
-            <div class="cta"><a class="btn blue" href="loadbrio.html">{"View plans" if RELEASE else "Get notified at launch"}</a></div>
+            <div class="cta"><a class="btn blue" href="{load_url}">{load_label}</a></div>
           </div>
           <div class="stage">
             <div class="window" style="padding:clamp(20px,4vw,48px)">
@@ -422,7 +424,7 @@ def index_page():
             <p class="eyebrow"><span class="picon" style="--accent:var(--ink)"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 9h2M7 16h2M7 23h2M13 9h12M13 16h12M13 23h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span><b style="color:var(--ink)">Norbrio BOQ</b> for Revit</span><span class="pill soon">Coming soon</span></p>
             <h2 class="display">Bill of quantities from your Revit model.</h2>
             <p class="lead">Norbrio BOQ is in development. It is planned to measure the MEP elements in your model and prepare the quantity lists for your project.</p>
-            <div class="cta"><a class="btn primary" href="contact.html">Ask about BOQ</a></div>
+            <div class="cta"><a class="btn primary" href="notify.html?product=boq">Get notified at launch</a></div>
           </div>
           <div class="stage">
             <div class="window" style="padding:clamp(20px,4vw,48px)">
@@ -540,6 +542,34 @@ def contact_page():
     return page("Contact Norbrio", body, "Get help with licences, installation and product questions.", path="contact.html")
 
 
+def notify_page():
+    """Launch notice form. Lists every "coming_soon" product; the ids must also be in launches.json on the licence server."""
+    soon = [p for p in PRODUCTS if p.get("status") == "coming_soon"]
+    picks = "".join(f'<label class="pick"><input type="checkbox" name="products" value="{E(p["id"])}"><span><b>{E(p["name"])}</b>'
+                    f'<small>{E(p["category"])}{" · expected " + E(p["eta"]) if p.get("eta") else ""}</small></span></label>' for p in soon)
+    support = E(SITE["support"])
+    form = f'''<form action="mailto:{support}" method="post" enctype="text/plain" class="form-card notify" data-api="https://license.norbrio.eu/v1/notify">
+    <div class="trap" aria-hidden="true"><label for="nt-web">Leave this empty</label><input id="nt-web" name="website" tabindex="-1" autocomplete="off"></div>
+    <fieldset><legend>Which tools?</legend>{picks}<p class="field-err" role="alert">Choose at least one tool</p></fieldset>
+    <label for="nt-email">E-mail</label><input id="nt-email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="name@company.com" required>
+    <div class="form-foot">
+      <p>You get one e-mail per tool when it goes on sale. Then we delete your address from the list. See our <a href="privacy.html">Privacy Policy</a>.</p>
+      <button class="btn primary" type="submit">Notify me</button>
+    </div>
+    <div class="form-ok" role="status"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12l4 4 10-10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Check your inbox and open the link to confirm. Without it we cannot e-mail you.</span></div>
+    <p class="form-bad" role="alert" hidden>That did not work. Please try again later, or write to <a href="mailto:{support}">{support}</a>.</p>
+  </form>''' if soon else '<p class="lead">All our tools are available now. <a href="index.html#products">See the tools</a></p>'
+    body = f'''<main id="main"><section class="page-hero band"><div class="wrap split">
+  <div>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>Launch notice</span></nav>
+    <h1>Hear when it is ready.</h1>
+    <p class="lead">Leave your e-mail and we will write to you when the tool goes on sale.</p>
+  </div>
+  {form}
+</div></section></main>'''
+    return page("Launch notice | Norbrio", body, "Get one e-mail when a new Norbrio tool goes on sale.", path="notify.html")
+
+
 def thank_you_page():
     body = f'''<main id="main" class="legal"><h1>Thank you for your order</h1>
 <p class="lead">Your payment was received by Paddle.com, our reseller. You will get a receipt from Paddle by e-mail.</p>
@@ -630,6 +660,7 @@ def main():
     shutil.copy(SRC / "site.js", DIST / "site.js")
     shutil.copytree(SRC / "fonts", DIST / "fonts")
     (DIST / "contact.html").write_text(contact_page(), encoding="utf-8")
+    (DIST / "notify.html").write_text(notify_page(), encoding="utf-8")
     if (SRC / "img").exists():
         shutil.copytree(SRC / "img", DIST / "img")
     if (SRC / "downloads").exists():
@@ -649,7 +680,7 @@ def main():
         shutil.copy(SRC / asset, DIST / asset)
     if not SITE.get("private") and not SITE.get("noindex"):
         root = "https://" + SITE["cname"] + "/"
-        urls = ["", "contact.html"] + [p["id"] + ".html" for p in LIVE]
+        urls = ["", "contact.html", "notify.html"] + [p["id"] + ".html" for p in LIVE]
         urls += sorted(f.name for f in (SRC / "legal").glob("*.html"))
         entries = "".join(f"  <url><loc>{E(root + path)}</loc></url>\n" for path in urls)
         (DIST / "sitemap.xml").write_text(

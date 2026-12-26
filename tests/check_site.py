@@ -23,6 +23,7 @@ for route in sorted(paths):
 for ver, expected in {
     "1.8.0": "dd47aa17e83f5cb0a64669d3939eff0a4316de5d44c41e6a17327b0cffb38513",
     "1.8.1": "e38a0b5db9f0453e8f9eeb58a1673a7e8e9d4641953cbb81646989f9d9073d79",
+    "1.8.2": "392eabee20eaf1a713415d3baab1a71b135da43c2b579159205d07e1dc51ae6c",
 }.items():
     assert hashlib.sha256((dist / f"downloads/CadCleaner-{ver}.msi").read_bytes()).hexdigest() == expected
 for path in dist.glob("*.html"):

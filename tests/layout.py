@@ -142,7 +142,7 @@ def home(page, width):
 def cad(page, width):
     check_plans(page, width)
     assert page.locator("button.buy[data-price]").count() == 2
-    assert page.locator("a[download]").get_attribute("href") == "downloads/CadCleaner-1.8.1.msi"
+    assert page.locator("a[download]").get_attribute("href") == "downloads/CadCleaner-1.8.2.msi"
     assert "Review before cleanup." in page.locator("#features").inner_text()
     assert "automatic licence renewal" in page.locator("#features").inner_text()
     facts = [box(item) for item in page.locator(".pp-facts li").all()]

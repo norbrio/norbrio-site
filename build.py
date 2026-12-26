@@ -87,6 +87,7 @@ def page(title, body, desc="", script="", *, path):
 <title>{E(title)}</title>
 <meta name="description" content="{description}">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32">
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="website">
@@ -276,7 +277,7 @@ def soon_page(p):
     <h1>{E(p['tagline'])}</h1>
     <p class="lead">{E(p['summary'])}</p>
     <div class="cta"><a class="btn primary" href="{mail}">Notify me at launch</a><a class="btn" href="index.html#products">See available tools</a></div>
-    <p class="note">We use your address for one launch e-mail and delete it afterwards. See our <a href="privacy.html">Privacy Policy</a>.</p>
+    <p class="note line">We use your address for one launch e-mail and delete it afterwards. See our <a href="privacy.html">Privacy Policy</a>.</p>
   </div>
   <div class="soon-panel"><h2>Planned features</h2><ul class="ticks">{pts}</ul><p>{E(p["ai"])}</p><a href="professional-use.html">Professional Use Notice</a></div>
 </div></main>'''
@@ -497,6 +498,7 @@ def main():
     DIST.mkdir()
     shutil.copy(SRC / "style.css", DIST / "style.css")
     shutil.copy(SRC / "site.js", DIST / "site.js")
+    shutil.copytree(SRC / "fonts", DIST / "fonts")
     (DIST / "contact.html").write_text(contact_page(), encoding="utf-8")
     if (SRC / "img").exists():
         shutil.copytree(SRC / "img", DIST / "img")

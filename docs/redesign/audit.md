@@ -35,7 +35,8 @@ Computed from the pinned MSI files and checked again in dist. The generated tria
 
 | Path | Role | SHA-256 |
 | --- | --- | --- |
-| `/downloads/CadCleaner-1.8.1.msi` | Windows trial, live | `e38a0b5db9f0453e8f9eeb58a1673a7e8e9d4641953cbb81646989f9d9073d79` |
+| `/downloads/CadCleaner-1.8.2.msi` | Windows trial, live | `392eabee20eaf1a713415d3baab1a71b135da43c2b579159205d07e1dc51ae6c` |
+| `/downloads/CadCleaner-1.8.1.msi` | Rollback | `e38a0b5db9f0453e8f9eeb58a1673a7e8e9d4641953cbb81646989f9d9073d79` |
 | `/downloads/CadCleaner-1.8.0.msi` | Rollback | `dd47aa17e83f5cb0a64669d3939eff0a4316de5d44c41e6a17327b0cffb38513` |
 
 ## Other output paths

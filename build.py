@@ -133,7 +133,7 @@ def plans(p):
       {buy_button(p, "annual")}</div>
   </div>
   <p class="renew-note small"><strong>How renewal works:</strong> Your subscription renews automatically until you cancel. To cancel, open <a href="{ACCOUNT_URL}">My account</a> and choose <strong>Manage subscription</strong>, or use the link in your Paddle receipt. You keep access until the end of the period already paid. The new key is picked up by the add-in on its own.</p>
-  <p class="muted small">{p['trial_days']}-day free trial. Prices in euros, including VAT for customers in the EU; for other countries the checkout shows any sales tax that applies. Payments are processed by Paddle.com, our online reseller and Merchant of Record. By buying you accept the <a href="terms.html">Terms of Sale</a> and the <a href="eula.html">End User Licence Agreement</a>. 30-day money-back guarantee — see the <a href="refund.html">Refund Policy</a>.</p>'''
+  <p class="muted small">{p['trial_days']}-day free trial. Prices in euros, including VAT for customers in the EU; for other countries the checkout shows any sales tax that applies. Payments are processed by Paddle.com, our online reseller and Merchant of Record. By buying you accept the <a href="terms.html">Terms of Sale</a> and the <a href="eula.html">End User Licence Agreement</a>. 15-day money-back guarantee on your first purchase — see the <a href="refund.html">Refund Policy</a>.</p>'''
 
 def download_block(p):
     d = p.get("download")
@@ -251,7 +251,7 @@ def product_page(p):
           <ul class="pp-facts">
             <li><b>{E(p["undo"])}</b></li>
             <li><b>~1 minute</b><span>to install, {p["download"]["size_kb"]} KB</span></li>
-            <li><b>30 days</b><span>money-back guarantee</span></li>
+            <li><b>15 days</b><span>money-back guarantee, first purchase</span></li>
           </ul>
         </div>
       </div>

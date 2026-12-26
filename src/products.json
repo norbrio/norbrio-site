@@ -7,7 +7,7 @@
     "summary": "Review imported and linked drawings when you receive a model. See which views and sheets use them, check families and linked models, and remove unwanted files and leftover layers before handover.",
     "version": "1.8.1",
     "released": "2026-12-18",
-    "revit": "Autodesk Revit 2020–2024 and 2027 on Windows (2025–2026 in preparation)",
+    "revit": "Autodesk Revit 2020–2024 and 2027 on Windows",
     "price_month": 8,
     "price_year": 80,
     "trial_days": 3,
@@ -41,7 +41,7 @@
       [
         "1.7.4",
         "2026-12-07",
-        "First public release. CAD file list with status and size, safe delete with one-step undo, layer purge that protects layers used by loaded families (off by default), Not found detection for deleted link files, search/filter/sort, CSV export, CAD in Links (read-only list of CAD files inside linked Revit models), MSI installer with licence agreement, licence keys bound to one computer, 3-day free trial."
+        "First public release. CAD file list with status and size, delete with undo of the last cleanup (Ctrl+Z), layer purge that protects layers used by loaded families (off by default), Not found detection for deleted link files, search/filter/sort, CSV export, CAD in Links (read-only list of CAD files inside linked Revit models), MSI installer with licence agreement, licence keys bound to one computer, 3-day free trial."
       ]
     ],
     "paddle": {
@@ -110,9 +110,10 @@
     ],
     "platform": "Revit",
     "category": "Model health",
-    "accent": "#d2302c",
+    "accent": "#252729",
     "icon": "broom",
-    "demo": "img/cadcleaner-demo.mp4"
+    "demo": "img/cadcleaner-demo.mp4",
+    "undo": "Undo the last cleanup with Ctrl+Z"
   },
   {
     "id": "loadbrio",
@@ -121,7 +122,7 @@
     "status": "coming_soon",
     "platform": "AutoCAD",
     "category": "HVAC loads",
-    "accent": "#1f6fd1",
+    "accent": "#64696a",
     "icon": "thermo",
     "eta": "15 January 2027",
     "tagline": "Preliminary HVAC load estimates in AutoCAD.",
@@ -130,7 +131,8 @@
       "Planned room and zone selection from drawings",
       "Constructions, people, lighting and equipment per room",
       "Planned room load estimates and gbXML export for review"
-    ]
+    ],
+    "ai": "Planned: AI assistance"
   },
   {
     "id": "boq",
@@ -138,10 +140,11 @@
     "category": "Bill of Quantities",
     "status": "coming_soon",
     "card_only": true,
-    "accent": "#2f7d5b",
+    "accent": "#252729",
     "icon": "list",
     "tagline": "Prepare a bill of quantities for your project. Contact us to hear when it is available.",
     "cta": "Ask about BOQ",
-    "mail_subject": "BOQ"
+    "mail_subject": "BOQ",
+    "ai": "Planned: ask your own AI assistant about your quantities"
   }
 ]

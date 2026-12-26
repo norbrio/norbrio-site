@@ -313,7 +313,7 @@ footer .wrap > div:first-child{grid-column:1/-1}
 .window{transform:none}
 }
 .pp{--acc:var(--red);--acc-l:var(--red-l)}
-.pp-head{position:relative;overflow:hidden;padding:26px 0 40px;background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 7%,var(--bg)),var(--bg))}
+.pp-head{position:relative;overflow:hidden;overflow:clip;padding:26px 0 40px;background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 7%,var(--bg)),var(--bg))}
 .pp-head .wrap{position:relative}
 .pp-head .crumbs{margin-bottom:22px}
 .pp-top{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:clamp(24px,4vw,56px);align-items:start}
@@ -445,8 +445,9 @@ body{padding-bottom:0}
 .range{padding:4px 14px}
 .range small{display:none}
 .slider-ui{flex-wrap:nowrap;gap:8px}
-.tabs{flex-wrap:nowrap;gap:6px}
-.tab{padding:9px 11px}
+.tabs{flex-wrap:wrap;gap:4px}
+.tab{padding:9px 7px;font-size:13px;flex:none}
+.tab .long{display:none}
 .tab .ti{display:none!important}
 [data-prev]{display:none!important}
 [data-next]{display:none!important}
@@ -500,3 +501,6 @@ html{scroll-padding-top:82px}
   .range li{gap:8px}
   .range .pill{font-size:11px;padding-inline:7px}
 }
+.trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.form-bad{margin:16px 0 0;font-weight:600}
+.form-bad[hidden]{display:none}

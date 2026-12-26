@@ -121,6 +121,9 @@ def home(page, width):
     assert pause.get_attribute("aria-label") == "Play slides"
     focus(page, ".tab").press("End")
     hero = page.locator(".slide.on")
+    assert "Bill of quantities" in hero.inner_text() and "Coming soon" in hero.inner_text()
+    page.locator(".tab").last.press("ArrowLeft")
+    assert page.evaluate("[...document.querySelectorAll('.tab')].every(t => t.scrollWidth <= t.clientWidth + 1)")
     assert load["summary"] in hero.inner_text()
     for value in [load["tagline"], *load["points"]]:
         assert value in hero.inner_text()
@@ -170,8 +173,21 @@ def contact(page):
     page.keyboard.press("Tab")
     page.keyboard.press("Tab")
     assert page.locator("form button").evaluate("e => e === document.activeElement")
+    seen, status = [], [503]
+
+    def api(route):
+        seen.append(route.request.post_data_json)
+        route.fulfill(status=status[0], json={"ok": status[0] == 200})
+    page.route("https://license.norbrio.eu/v1/contact", api)
     page.keyboard.press("Enter")
+    page.locator(".form-bad").wait_for(state="visible")
+    assert page.locator("#ct-msg").input_value() == "Sample request"
+    status[0] = 200
+    page.locator("form button").click()
     page.locator(".form-ok").wait_for(state="visible")
+    assert page.locator(".form-bad").is_hidden() and page.locator("#ct-msg").input_value() == ""
+    assert seen[-1]["email"] == "example@example.invalid" and seen[-1]["message"] == "Sample request"
+    assert seen[-1]["website"] == "" and len(seen) == 2
 
 
 def offline(route):
@@ -194,6 +210,7 @@ if __name__ == "__main__":
             page = browser.new_page(viewport={"width": width, "height": 900})
             page.set_default_timeout(6000)
             page.route("**/*", offline)
+            page.route("**/*.mp4", lambda route: route.abort())
             for path in sorted(dist.glob("*.html")):
                 if width not in (1440, 375) and path.stem not in ("index", "cadcleaner"):
                     continue

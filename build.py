@@ -182,7 +182,7 @@ def guide_block(p):
         return f"""<section class="walkthrough">
           <h2 id="demo">Watch a CAD cleanup in Revit</h2>
           <p>36 seconds · No sound. Watch eight entries become five, then see how to undo a full cleanup in a separate example.</p>
-          <video controls playsinline preload="none" poster="img/demo-poster.jpg" aria-label="CAD cleanup in Revit">
+          <video controls playsinline preload="metadata" poster="img/demo-poster.jpg" aria-label="CAD cleanup in Revit">
             <source src="{E(p['demo'])}" type="video/mp4">
             <a href="{E(p['demo'])}">Download the demo</a>
           </video>
@@ -297,7 +297,7 @@ def index_page():
     <div class="slider" data-interval="7000" aria-roledescription="carousel">
       <div class="slides">
 
-        <div class="slide hero-grid on" role="tabpanel" aria-roledescription="slide" aria-label="1 of 3: Norbrio">
+        <div class="slide hero-grid on" role="tabpanel" aria-roledescription="slide" aria-label="1 of 4: Norbrio">
           <div>
             <h2 class="display">Specialised software for MEP engineers.</h2>
             <p class="lead">Norbrio develops Revit and AutoCAD plugins for mechanical, electrical and plumbing teams working in BIM. Use a ready-made plugin, or ask us to build one with code and AI for your own workflow.</p>
@@ -311,7 +311,7 @@ def index_page():
           </ul></div></div>
         </div>
 
-        <div class="slide hero-grid" role="tabpanel" aria-roledescription="slide" aria-label="2 of 3: CadCleaner">
+        <div class="slide hero-grid" role="tabpanel" aria-roledescription="slide" aria-label="2 of 4: CadCleaner">
           <div>
             <p class="eyebrow"><span class="picon" style="--accent:var(--red)"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 25l9-9m-2-2l9-9M12 18l-6 7h9l4-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b style="color:var(--ink)">CadCleaner</b> for Revit</span><span class="pill live">Available</span></p>
             <h2 class="display">{E(p["tagline"])}</h2>
@@ -326,7 +326,7 @@ def index_page():
           </div>
         </div>
 
-        <div class="slide hero-grid" role="tabpanel" aria-roledescription="slide" aria-label="3 of 3: Loadbrio">
+        <div class="slide hero-grid" role="tabpanel" aria-roledescription="slide" aria-label="3 of 4: Loadbrio">
           <div>
             <p class="eyebrow"><span class="picon" style="--accent:var(--blue)"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M14 6a3 3 0 0 1 6 0v12a6 6 0 1 1-6 0z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M17 12v9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span><b style="color:var(--ink)">Loadbrio</b> for AutoCAD</span><span class="pill soon">{E(load["eta"])}</span></p>
             <h2 class="display">{E(load["tagline"])}</h2>
@@ -341,12 +341,28 @@ def index_page():
             </div>
           </div>
         </div>
+
+        <div class="slide hero-grid" role="tabpanel" aria-roledescription="slide" aria-label="4 of 4: Norbrio BOQ">
+          <div>
+            <p class="eyebrow"><span class="picon" style="--accent:var(--ink)"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 9h2M7 16h2M7 23h2M13 9h12M13 16h12M13 23h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span><b style="color:var(--ink)">Norbrio BOQ</b> for Revit</span><span class="pill soon">Coming soon</span></p>
+            <h2 class="display">Bill of quantities from your Revit model.</h2>
+            <p class="lead">Norbrio BOQ is in development. It is planned to measure the MEP elements in your model and prepare the quantity lists for your project.</p>
+            <div class="cta"><a class="btn primary" href="contact.html">Ask about BOQ</a></div>
+          </div>
+          <div class="stage">
+            <div class="window" style="padding:clamp(20px,4vw,48px)">
+              <h3>Planned features</h3>
+              <ul style="padding:1em;line-height:1.75"><li>Quantities for ducts, pipes, fittings, valves and equipment</li><li>Revit schedules and Excel export</li><li>Ask your own AI assistant about your quantities</li></ul>
+            </div>
+          </div>
+        </div>
       </div>
       <div class="slider-ui">
         <div class="tabs" role="tablist" aria-label="Choose a slide">
           <button class="tab" role="tab" type="button"><span class="ti" style="background:var(--lav);color:var(--ink)"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 7v18M7 16h18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span>Norbrio<small>Overview</small></span><i class="bar"></i></button>
           <button class="tab" role="tab" type="button" style="--tc:var(--red)"><span class="ti" style="background:var(--red)"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 25l9-9m-2-2l9-9M12 18l-6 7h9l4-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>CadCleaner<small>Revit</small></span><i class="bar"></i></button>
           <button class="tab" role="tab" type="button" style="--tc:var(--blue)"><span class="ti" style="background:var(--blue)"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M14 6a3 3 0 0 1 6 0v12a6 6 0 1 1-6 0z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg></span><span>Loadbrio<small>AutoCAD</small></span><i class="bar"></i></button>
+          <button class="tab" role="tab" type="button" style="--tc:var(--ink)"><span class="ti" style="background:var(--paper-2);color:var(--ink)"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 9h2M7 16h2M7 23h2M13 9h12M13 16h12M13 23h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span><span class="long">Norbrio </span>BOQ<small>Revit</small></span><i class="bar"></i></button>
 
         </div>
         <div class="arrows">
@@ -429,18 +445,20 @@ def contact_page():
     <a href="security.html" style="--c:var(--green);--c-l:var(--green-l)"><span class="ii"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><div><b>Security and support policy</b><span>Supported versions and how to report a security issue.</span></div></a>
     <a href="legal-notice.html" style="--c:var(--amber);--c-l:var(--amber-l)"><span class="ii"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z M14 3v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><div><b>Legal notice</b><span>Company details (Aviso legal).</span></div></a>
   </div>
-  <form action="mailto:{E(SITE["support"])}" method="post" enctype="text/plain" autocomplete="off" class="form-card reveal" data-d="120" data-mailto="{E(SITE["support"])}" data-subject="Contact">
+  <form action="mailto:{E(SITE["support"])}" method="post" enctype="text/plain" autocomplete="off" class="form-card reveal" data-d="120" data-api="https://license.norbrio.eu/v1/contact">
+    <div class="trap" aria-hidden="true"><label for="ct-web">Leave this empty</label><input id="ct-web" name="website" tabindex="-1" autocomplete="off"></div>
     <div class="fgrid">
-      <div><label for="ct-name">Your name</label><input id="ct-name" name="name" data-label="Name" autocomplete="name" required><p class="field-err">Enter your name</p></div>
+      <div><label for="ct-name">Your name</label><input id="ct-name" name="name" maxlength="100" data-label="Name" autocomplete="name" required><p class="field-err">Enter your name</p></div>
       <div><label for="ct-email">E-mail</label><input id="ct-email" name="email" type="email" data-label="E-mail" autocomplete="email" placeholder="name@company.com" required><p class="field-err">Enter a valid e-mail</p></div>
       <div class="full"><label for="ct-topic">Topic</label><select id="ct-topic" name="topic" data-label="Topic"><option>Licence or payment</option><option>Bug report</option><option>Team or office licences</option><option>Custom tool request</option><option>Something else</option></select></div>
-      <div class="full"><label for="ct-msg">Message</label><textarea id="ct-msg" name="message" data-label="Message" placeholder="For a bug, include the tool version and your Revit or AutoCAD version." required></textarea><p class="field-err">Write a short message</p></div>
+      <div class="full"><label for="ct-msg">Message</label><textarea id="ct-msg" name="message" maxlength="5000" data-label="Message" placeholder="For a bug, include the tool version and your Revit or AutoCAD version." required></textarea><p class="field-err">Write a short message</p></div>
     </div>
     <div class="form-foot">
-      <p>This opens your e-mail app. This form does not store your message. Norbrio handles team and custom requests by email and invoices them directly. See our <a href="privacy.html">Privacy Policy</a>.</p>
-      <button class="btn primary" type="submit">Open email app</button>
+      <p>Your message goes straight to {E(SITE["support"])}. We reply to the e-mail address you enter. Norbrio handles team and custom requests by e-mail and invoices them directly. See our <a href="privacy.html">Privacy Policy</a>.</p>
+      <button class="btn primary" type="submit">Send message</button>
     </div>
-    <div class="form-ok" role="status"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12l4 4 10-10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Your e-mail app should open now. Press Send there to finish.</div>
+    <div class="form-ok" role="status"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12l4 4 10-10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Message sent. We reply within two working days.</div>
+    <p class="form-bad" role="alert" hidden>Your message was not sent. Please try again, or write to <a href="mailto:{E(SITE["support"])}">{E(SITE["support"])}</a>.</p>
   </form>
 </div></section>
 </main>'''

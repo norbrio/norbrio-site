@@ -7,7 +7,7 @@
     "summary": "Review imported and linked drawings when you receive a model. See which views and sheets use them, check families and linked models, and remove unwanted files and leftover layers before handover.",
     "version": "1.8.2",
     "released": "2026-12-26",
-    "revit": "Autodesk Revit 2020–2024 and 2027 on Windows",
+    "requirements": "Autodesk Revit 2020–2024 and 2027 on Windows",
     "price_month": 8,
     "price_year": 80,
     "trial_days": 3,
@@ -118,7 +118,35 @@
     "accent": "#252729",
     "icon": "broom",
     "demo": "img/cadcleaner-demo.mp4",
-    "undo": "Undo the last cleanup with Ctrl+Z"
+    "undo": "Undo the last cleanup with Ctrl+Z",
+    "page_title": "CadCleaner for Revit | Norbrio",
+    "host": "Autodesk Revit",
+    "badge": "No admin rights",
+    "facts": [
+      [
+        "Undo the last cleanup with Ctrl+Z",
+        ""
+      ],
+      [
+        "~1 minute",
+        "to install, {size_kb} KB"
+      ],
+      [
+        "15 days",
+        "money-back guarantee, first purchase"
+      ]
+    ],
+    "licence": "1 licence for 1 computer",
+    "transfer": "Move the licence to a new computer",
+    "refund": "15-day money-back guarantee on your first purchase",
+    "eula": "eula.html",
+    "terms": "terms.html",
+    "install_tip": "Installs in about a minute, no admin rights needed.",
+    "install_action": "In Revit, choose",
+    "install_choice": "Always Load",
+    "safety_title": "Review before cleanup.",
+    "safety": "See which CAD files, views and sheets are affected before anything is removed. Save a backup first, and check the result before you save the model.",
+    "privacy": "CadCleaner processes your model locally. Activation and automatic licence renewal use an online service."
   },
   {
     "id": "loadbrio",
@@ -137,7 +165,28 @@
       "Constructions, people, lighting and equipment per room",
       "Planned room load estimates and gbXML export for review"
     ],
-    "ai": "Planned: AI assistance"
+    "ai": "Planned: AI assistance",
+    "sales_open": false,
+    "page_title": "Loadbrio for AutoCAD | Norbrio",
+    "host": "AutoCAD",
+    "lead": "Trace rooms, check areas and review the inputs behind preliminary HVAC load estimates in AutoCAD.",
+    "notice_title": "Engineering review required.",
+    "notice": "A qualified engineer must independently verify inputs, loads and exported data before sizing equipment or issuing a design.",
+    "price_month": 34,
+    "price_year": 340,
+    "trial_days": 3,
+    "trial_detail": "with all features. No card required.",
+    "licence": "One named user on one computer.",
+    "refund": "15-day money-back guarantee on your first Loadbrio purchase. Renewals excluded. Statutory rights are unaffected.",
+    "tested_versions": [],
+    "eula": "loadbrio-eula.html",
+    "terms": "loadbrio-terms.html",
+    "install": [
+      "Check that your AutoCAD version is supported.",
+      "Back up your drawing and close AutoCAD.",
+      "Verify the installer’s SHA-256 checksum, then run setup.",
+      "Reopen AutoCAD and test Loadbrio on a copy of your drawing."
+    ]
   },
   {
     "id": "boq",

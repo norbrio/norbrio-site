@@ -93,9 +93,19 @@ if (contact) {
   const button = contact.querySelector('[type=submit]');
   const sent = contact.querySelector('.form-ok');
   const failed = contact.querySelector('.form-bad');
+  const label = button.textContent;
+  const picks = contact.querySelectorAll('[name=products]');
+  const wanted = new URLSearchParams(location.search).get('product');
+  for (const pick of picks) pick.checked = pick.value === wanted || picks.length === 1;
   contact.onsubmit = async event => {
     event.preventDefault();
     if (button.disabled) return;
+    const data = Object.fromEntries(new FormData(contact));
+    if (picks.length) {
+      data.products = [...picks].filter(pick => pick.checked).map(pick => pick.value);
+      contact.querySelector('fieldset .field-err').style.display = data.products.length ? 'none' : 'block';
+      if (!data.products.length) return picks[0].focus();
+    }
     button.disabled = true;
     button.textContent = 'Sending…';
     sent.style.display = 'none';
@@ -105,13 +115,13 @@ if (contact) {
       const response = await fetch(contact.dataset.api, {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify(Object.fromEntries(new FormData(contact))),
+        body: JSON.stringify(data),
         signal: AbortSignal.timeout(30000)
       });
       ok = response.ok;
     } catch {}
     button.disabled = false;
-    button.textContent = 'Send message';
+    button.textContent = label;
     if (ok) {
       contact.reset();
       sent.style.display = 'flex';

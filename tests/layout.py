@@ -83,7 +83,7 @@ def menu(page, width):
     page.keyboard.press("Tab")
     assert page.locator(".skip").evaluate("e => e === document.activeElement")
     page.keyboard.press("Enter")
-    page.wait_for_url("**/#main")
+    page.wait_for_url("**/index.html#main")
     if width <= 980:
         focus(page, ".menu-toggle").press("Enter")
     button = focus(page, ".dd button")

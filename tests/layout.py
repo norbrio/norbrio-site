@@ -121,6 +121,9 @@ def home(page, width):
     assert pause.get_attribute("aria-label") == "Play slides"
     focus(page, ".tab").press("End")
     hero = page.locator(".slide.on")
+    assert "Bill of quantities" in hero.inner_text() and "Coming soon" in hero.inner_text()
+    page.locator(".tab").last.press("ArrowLeft")
+    assert page.evaluate("[...document.querySelectorAll('.tab')].every(t => t.scrollWidth <= t.clientWidth + 1)")
     assert load["summary"] in hero.inner_text()
     for value in [load["tagline"], *load["points"]]:
         assert value in hero.inner_text()
@@ -194,6 +197,7 @@ if __name__ == "__main__":
             page = browser.new_page(viewport={"width": width, "height": 900})
             page.set_default_timeout(6000)
             page.route("**/*", offline)
+            page.route("**/*.mp4", lambda route: route.abort())
             for path in sorted(dist.glob("*.html")):
                 if width not in (1440, 375) and path.stem not in ("index", "cadcleaner"):
                     continue

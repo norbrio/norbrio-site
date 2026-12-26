@@ -11,7 +11,22 @@ document.addEventListener('keydown', event => {
     menu.focus();
   }
 });
-header.querySelector('nav').onclick = () => toggleMenu(false);
+header.querySelector('nav').onclick = event => { if (event.target.closest('a')) toggleMenu(false); };
+const dd = document.querySelector('.dd');
+const ddButton = dd.querySelector('button');
+function setProducts(open) {
+  dd.toggleAttribute('data-open', open);
+  ddButton.setAttribute('aria-expanded', String(open));
+}
+const wide = matchMedia('(min-width: 981px)');
+ddButton.onclick = () => { dd.removeAttribute('data-shut'); setProducts(wide.matches || !dd.hasAttribute('data-open')); };
+dd.addEventListener('mouseenter', () => { if (wide.matches) { dd.removeAttribute('data-shut'); setProducts(true); } });
+dd.addEventListener('mouseleave', () => { if (wide.matches) setProducts(false); });
+dd.addEventListener('focusout', event => { if (!dd.contains(event.relatedTarget)) { dd.removeAttribute('data-shut'); setProducts(false); } });
+dd.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  setProducts(false); dd.setAttribute('data-shut', ''); ddButton.focus();
+});
 
 const tabs = [...document.querySelectorAll('.slider .tab')];
 const slides = [...document.querySelectorAll('.slider .slide')];
@@ -41,6 +56,22 @@ if (tabs.length) {
   document.querySelector('[data-prev]').onclick = () => show(active - 1);
   document.querySelector('[data-next]').onclick = () => show(active + 1);
   show(0);
+  // Automatic rotation: stops on hover, focus, reduced motion, or the pause button.
+  const slider = document.querySelector('.slider');
+  const pause = slider.querySelector('[data-pause]');
+  let stopped = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let held = false;
+  function label() {
+    pause.setAttribute('aria-label', stopped ? 'Play slides' : 'Pause slides');
+    pause.toggleAttribute('data-stopped', stopped);
+  }
+  pause.onclick = () => { stopped = !stopped; label(); };
+  slider.addEventListener('mouseenter', () => { held = true; });
+  slider.addEventListener('mouseleave', () => { held = false; });
+  slider.addEventListener('focusin', () => { held = true; });
+  slider.addEventListener('focusout', () => { held = false; });
+  setInterval(() => { if (!stopped && !held && !document.hidden) show(active + 1); }, 7000);
+  label();
 }
 const contact = document.querySelector('form.form-card');
 if (contact) {

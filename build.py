@@ -66,8 +66,7 @@ def nav():
     items = "".join(f'<a href="{p["id"]}.html">{E(p["name"])}</a>' for p in LIVE)
     return f'''<header class="top"><div class="wrap">
   <a class="logo" href="index.html" aria-label="Norbrio home">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="6" fill="currentColor"/><path d="M9 23V9l14 14V9" fill="none" stroke="var(--bg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    Norbrio
+    <svg class="lockup" viewBox="0 0 1250 296" aria-hidden="true"><g transform="translate(-585 -306)"><path fill="currentColor" d="M593 406L651 375L706 412V346L766 316V594H706V474L653 440V594H593Z"/><path fill="none" stroke="#BBA27B" stroke-width="13" d="M764 317L955 430M904.5 346V594"/></g><g transform="translate(118 -742) scale(.95 1.35)"><path fill="none" stroke="currentColor" stroke-width="12" stroke-linejoin="miter" d="M495.5 682a40 25.5 0 1 0 80 0a40 25.5 0 1 0-80 0M636 656.5H696C716 656.5 716 682.5 696 682.5H641M666 683L708 711M779.5 656.5H835C852 656.5 852 680.5 835 680.5H779.5M835 680.5C855 680.5 855 706.5 835 706.5H779.5V652M907 656.5H967C987 656.5 987 682.5 967 682.5H912M937 683L979 711M1043 652V711M1100.5 682a40 25.5 0 1 0 80 0a40 25.5 0 1 0-80 0"/><path fill="currentColor" d="M355 711V652H366L431 703V652H440V711H429L364 660V711Z"/></g></svg>
   </a>
   <nav class="main" aria-label="Main"><a href="index.html#products">Products</a>{items}<a href="index.html#support">Support</a><a class="nav-account" href="{ACCOUNT_URL}">My account</a></nav>
 </div></header>'''
@@ -75,7 +74,7 @@ def nav():
 def footer():
     s = SITE
     return f'''<footer><div class="wrap">
-  <div><strong style="color:var(--ink)">Norbrio</strong><br>Small, focused tools for Revit and AutoCAD.<br><a href="{ACCOUNT_URL}">My account</a>{E(s['support'])}</div>
+  <div><span class="foot-logo"><svg class="lockup" viewBox="0 0 1250 296" aria-hidden="true"><g transform="translate(-585 -306)"><path fill="currentColor" d="M593 406L651 375L706 412V346L766 316V594H706V474L653 440V594H593Z"/><path fill="none" stroke="#BBA27B" stroke-width="13" d="M764 317L955 430M904.5 346V594"/></g><g transform="translate(118 -742) scale(.95 1.35)"><path fill="none" stroke="currentColor" stroke-width="12" stroke-linejoin="miter" d="M495.5 682a40 25.5 0 1 0 80 0a40 25.5 0 1 0-80 0M636 656.5H696C716 656.5 716 682.5 696 682.5H641M666 683L708 711M779.5 656.5H835C852 656.5 852 680.5 835 680.5H779.5M835 680.5C855 680.5 855 706.5 835 706.5H779.5V652M907 656.5H967C987 656.5 987 682.5 967 682.5H912M937 683L979 711M1043 652V711M1100.5 682a40 25.5 0 1 0 80 0a40 25.5 0 1 0-80 0"/><path fill="currentColor" d="M355 711V652H366L431 703V652H440V711H429L364 660V711Z"/></g></svg></span>MEP software for Revit and AutoCAD.<br><a href="{ACCOUNT_URL}">My account</a>{E(s['support'])}</div>
   <div><a href="terms.html">Terms of Sale</a><a href="refund.html">Refund Policy</a><a href="eula.html">End User Licence Agreement</a><a href="professional-use.html">Professional Use Notice</a></div>
   <div><a href="privacy.html">Privacy Policy</a><a href="security.html">Security &amp; Support Policy</a><a href="legal-notice.html">Legal Notice (Aviso legal)</a><span>© {datetime.date.today().year} Norbrio. Autodesk, Revit and AutoCAD are registered trademarks of Autodesk, Inc. Norbrio is not affiliated with or endorsed by Autodesk.</span></div>
 </div></footer>'''
@@ -341,13 +340,17 @@ def check_release_dates(paths):
                 raise SystemExit(f"Release blocked: replace {marker.decode()} in {path.relative_to(ROOT)}")
 
 
+PRODUCTS_MENU = '''<div class="dd"><button type="button" aria-expanded="false" aria-controls="products-menu">Products<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="dd-menu" id="products-menu"><a href="cadcleaner.html"><span class="mi"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 25l9-9m-2-2l9-9M12 18l-6 7h9l4-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>CadCleaner</b><small>For Revit</small></span></a><a href="loadbrio.html"><span class="mi"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M14 6a3 3 0 0 1 6 0v12a6 6 0 1 1-6 0z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M17 12v9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span><b>Loadbrio</b><small>For AutoCAD, coming soon</small></span></a><a href="index.html#products"><span class="mi"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 9h2M7 16h2M7 23h2M13 9h12M13 16h12M13 23h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span><b>Norbrio BOQ</b><small>Coming soon</small></span></a></div></div>'''
+
+
 def prototype(name):
     """Render the supplied layout with the current catalogue and checkout."""
     p = next(item for item in LIVE if item["id"] == "cadcleaner")
     load = next(item for item in SOON if item["id"] == "loadbrio")
     body = (SRC / "prototype" / (name + ".html")).read_text(encoding="utf-8")
     fields = {
-        "BOQ_CARD": teaser_card(next(item for item in SOON if item.get("card_only") and item["id"] == "boq")),
+        "BOQ_CARD": teaser_card(next(item for item in SOON if item.get("card_only") and item["id"] == "boq")).replace(
+            '<div class="pcard-foot">', '<p class="ai"><b>AI</b>Planned: ask your own AI assistant about your quantities</p>\n      <div class="pcard-foot">'),
         "CAD_TITLE": E(p["tagline"]), "CAD_SUMMARY": E(p["summary"]),
         "UNDO": E(p["undo"]),
         "CAD_POINTS": "".join(f"<li>{E(v)}</li>" for v in (p["features"][0][0], p["undo"], p["features"][2][0])),
@@ -377,7 +380,7 @@ def prototype(name):
     if re.search(r"@[A-Z_]+@", body):
         raise ValueError(f"Unresolved field in {name}")
     title, description = {
-        "index": ("Norbrio | Revit and AutoCAD tools", SITE["description"]),
+        "index": ("Norbrio | MEP software for Revit, BIM and AutoCAD", "Specialised MEP software: Revit and AutoCAD plugins for BIM teams, and custom tools built with code and AI on request."),
         "cadcleaner": ("CadCleaner for Revit | Norbrio", p["summary"]),
         "contact": ("Contact Norbrio", "Get help with licences, installation and product questions."),
     }[name]
@@ -387,6 +390,7 @@ def prototype(name):
     return result.replace('href="style.css"', 'href="prototype.css"').replace(
         '<nav class="main"', '<button class="menu-toggle" type="button" aria-expanded="false" '
         'aria-controls="site-menu">Menu</button><nav id="site-menu" class="main"'
+    ).replace('<a href="index.html#products">Products</a><a href="cadcleaner.html">CadCleaner</a>', PRODUCTS_MENU + '<a href="index.html#custom">Custom tools</a>'
     ).replace('href="index.html#support"', 'href="contact.html"')
 
 
@@ -421,6 +425,7 @@ def main():
         (DIST / "CNAME").write_text(SITE["cname"] + "\n")
     for asset in ("favicon.ico", "favicon.svg", "og.jpg"):
         shutil.copy(SRC / asset, DIST / asset)
+    shutil.copy(SRC / "brand/favicon.svg", DIST / "favicon.svg")
     if not SITE.get("private") and not SITE.get("noindex"):
         root = "https://" + SITE["cname"] + "/"
         urls = [""] + [p["id"] + ".html" for p in LIVE]

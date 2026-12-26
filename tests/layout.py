@@ -72,6 +72,7 @@ def check_plans(page, width):
 
 def focus(page, selector):
     element = page.locator(selector).first
+    page.keyboard.press("Tab")
     element.focus()
     assert element.evaluate("""e => e === document.activeElement &&
         getComputedStyle(e).outlineStyle !== 'none'"""), selector
@@ -82,7 +83,7 @@ def menu(page, width):
     page.keyboard.press("Tab")
     assert page.locator(".skip").evaluate("e => e === document.activeElement")
     page.keyboard.press("Enter")
-    assert page.url.endswith("#main")
+    page.wait_for_url("**/#main")
     if width <= 980:
         focus(page, ".menu-toggle").press("Enter")
     button = focus(page, ".dd button")
@@ -184,6 +185,7 @@ def offline(route):
 if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel="chrome")
+        failures = []
         for width in (1440, 375, 1920, 1280, 1024, 768):
             page = browser.new_page(viewport={"width": width, "height": 900})
             page.set_default_timeout(6000)
@@ -191,6 +193,7 @@ if __name__ == "__main__":
             for path in sorted(dist.glob("*.html")):
                 if width not in (1440, 375) and path.stem not in ("index", "cadcleaner"):
                     continue
+                print("Checking", path.stem, width, flush=True)
                 page.mouse.move(0, 0)
                 assert page.goto(f"http://127.0.0.1:8765/{path.name}").ok
                 page.evaluate("document.querySelectorAll('img').forEach(i => i.loading='eager')")
@@ -198,13 +201,19 @@ if __name__ == "__main__":
                 if width in (1440, 375):
                     page.screenshot(path=f"review/screens/{path.stem}-{width}.png",
                                     full_page=True, animations="disabled")
-                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (path, width)
-                assert page.evaluate("Array.from(document.images).every(i => i.naturalWidth > 0)")
-                if path.stem == "index":
-                    home(page, width)
-                elif path.stem == "cadcleaner":
-                    cad(page, width)
-                elif path.stem == "contact":
-                    contact(page)
+                try:
+                    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (path, width)
+                    assert page.evaluate("Array.from(document.images).every(i => i.naturalWidth > 0)")
+                    if path.stem == "index":
+                        home(page, width)
+                    elif path.stem == "cadcleaner":
+                        cad(page, width)
+                    elif path.stem == "contact":
+                        contact(page)
+                except Exception as error:
+                    import traceback
+                    traceback.print_exc()
+                    failures.append((path.name, width, type(error).__name__))
             page.close()
         browser.close()
+        assert not failures, failures

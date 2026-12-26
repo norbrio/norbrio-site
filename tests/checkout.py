@@ -8,10 +8,14 @@ with sync_playwright() as pw:
         page = browser.new_page()
         page.set_default_timeout(12000)
         state = "unverified"
+        diagnostics = []
+        page.on("pageerror", lambda exc: diagnostics.append(type(exc).__name__))
+        page.on("response", lambda r: diagnostics.append(str(r.status))
+                if "paddle.com/" in r.url and r.status >= 400 else None)
         try:
             page.goto("http://127.0.0.1:8765/cadcleaner.html", wait_until="domcontentloaded")
             page.get_by_role("button", name="Buy " + plan, exact=True).press("Enter")
-            frame = page.locator("iframe.paddle-checkout-frame").first
+            frame = page.locator('iframe[src*="checkout.paddle.com"], iframe[name^="paddle"], iframe.paddle-frame, iframe.paddle-checkout-frame').first
             frame.wait_for(state="visible")
             state = "iframe visible, amount unverified"
             checkout = frame.content_frame
@@ -26,6 +30,7 @@ with sync_playwright() as pw:
         except Exception as error:
             state += " (" + type(error).__name__ + ")"
         finally:
-            print(plan, state)
+            print(plan, state, "SDK loaded:", page.evaluate("!!window.Paddle"),
+                  "frame count:", len(page.frames)-1, "errors:", diagnostics[:6])
             page.close()
     browser.close()

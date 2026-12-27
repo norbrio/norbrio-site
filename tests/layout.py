@@ -119,15 +119,24 @@ def home(page, width):
     pause = focus(page, "[data-pause]")
     pause.press("Space")
     assert pause.get_attribute("aria-label") == "Play slides"
+    tops = []
+    for tab in page.locator(".tab").all():
+        tab.click()
+        page.wait_for_timeout(700)
+        tops.append(page.evaluate("[document.querySelector('.strip').getBoundingClientRect().top + scrollY, document.querySelector('.slider-ui').getBoundingClientRect().top + scrollY]"))
+    assert all(top == tops[0] for top in tops), ("page moves when the slide changes", tops)
     focus(page, ".tab").press("End")
+    page.wait_for_timeout(700)
     hero = page.locator(".slide.on")
     assert "Bill of quantities" in hero.inner_text() and "Coming soon" in hero.inner_text()
     page.locator(".tab").last.press("ArrowLeft")
+    page.wait_for_timeout(700)
     assert page.evaluate("[...document.querySelectorAll('.tab')].every(t => t.scrollWidth <= t.clientWidth + 1)")
     assert load["summary"] in hero.inner_text()
     for value in [load["tagline"], *load["points"]]:
         assert value in hero.inner_text()
     page.locator(".tab").last.press("Home")
+    page.wait_for_timeout(700)
     assert "Specialised software" in hero.inner_text()
     if width < 1024:
         for selector in (".pgrid", ".why"):

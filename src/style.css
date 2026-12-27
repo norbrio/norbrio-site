@@ -520,3 +520,4 @@ html{scroll-padding-top:82px}
 .slide.hero-grid{align-content:start}
 .slide .stage{align-self:start}
 }
+.slide:not(.on){transition:none}

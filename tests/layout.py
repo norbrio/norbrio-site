@@ -109,7 +109,7 @@ def menu(page, width):
 def home(page, width):
     check_cards(page, width)
     assert page.locator(".pgrid .pcard").count() == 3
-    assert "15 January 2027" in page.locator("#products").inner_text()
+    assert "January 2027" in page.locator("#products").inner_text()
     card = page.locator(".pcard", has_text=boq["name"])
     assert card.count() == 1 and boq["tagline"] in card.inner_text()
     assert card.get_attribute("href") == "notify.html?product=boq"

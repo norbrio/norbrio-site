@@ -157,7 +157,7 @@
     "category": "HVAC loads",
     "accent": "#64696a",
     "icon": "thermo",
-    "eta": "15 January 2027",
+    "eta": "January 2027",
     "tagline": "Preliminary HVAC load estimates in AutoCAD.",
     "summary": "Loadbrio is in development. The planned workflow uses rooms, building elements and internal gains from your project to estimate heating and cooling loads by room. Export to gbXML is planned. A qualified engineer must independently verify inputs, loads and exported data before sizing equipment or issuing a design.",
     "points": [

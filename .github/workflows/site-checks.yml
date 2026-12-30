@@ -20,10 +20,14 @@ jobs:
           python3 -m http.server 8765 --bind 127.0.0.1 --directory dist > /dev/null 2>&1 &
           sleep 1
           python3 tests/check_site.py | tee review/routes.txt
+          python3 tests/loadbrio_gate.py | tee review/loadbrio-gate.txt
+          python3 tests/boq_gate.py | tee review/boq-gate.txt
           python3 -m pip install playwright==1.51.0
       - name: Responsive layouts, keyboard and screenshots
         shell: bash
-        run: python3 tests/layout.py | tee review/layout.txt
+        run: |
+          python3 tests/layout.py | tee review/layout.txt
+          python3 tests/boq_layout.py | tee review/boq-layout.txt
       - name: Live Paddle overlays without payment
         if: always() && github.head_ref == 'redesign/w03' && github.event.pull_request.head.repo.full_name == github.repository
         run: python3 tests/checkout.py | tee review/checkout.txt

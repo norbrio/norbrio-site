@@ -204,7 +204,10 @@ def notify(page):
     picks = page.locator("[name=products]")
     soon = [p["id"] for p in products if p["status"] == "coming_soon"]
     assert picks.evaluate_all("e => e.map(x => x.value)") == soon
-    assert page.locator("[name=products]:checked").count() == 0
+    # a single remaining product is ticked for the visitor
+    assert page.locator("[name=products]:checked").count() == (1 if len(soon) == 1 else 0)
+    for pick in picks.all():
+        pick.uncheck()
     page.locator("#nt-email").fill("example@example.invalid")
     page.locator("form button").click()
     assert page.locator("fieldset .field-err").is_visible()

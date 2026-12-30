@@ -208,8 +208,14 @@
       2023,
       2027
     ],
-    "version": null,
-    "changelog": [],
+    "version": "0.23.0",
+    "changelog": [
+      [
+        "0.23.0",
+        "2026-12-31",
+        "First release."
+      ]
+    ],
     "lead": "Bill of quantities from the MEP elements in your Revit model.",
     "ai_short": "Optional: connect your own AI app",
     "price_month": 26,
@@ -229,9 +235,9 @@
       "discount": "dsc_01mb3ehh9g93w44k8g5byqenmd"
     },
     "download": {
-      "file": null,
-      "size_kb": null,
-      "sha256": null
+      "file": "downloads/Norbrio-BOQ-0.23.0.msi",
+      "size_kb": 1704,
+      "sha256": "8c27afa6027ae7d3f11320563685b25181747985ba6939b50bd3988813b9026f"
     },
     "features": [
       [

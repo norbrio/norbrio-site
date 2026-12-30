@@ -224,9 +224,9 @@
     "eula": "boq-eula.html",
     "terms": "terms.html",
     "paddle": {
-      "monthly": null,
-      "annual": null,
-      "discount": null
+      "monthly": "pri_01mb3e6jy3b9tpfrb2b2ahqepf",
+      "annual": "pri_01mb3eagv7kfq05g1dcn8przw3",
+      "discount": "dsc_01mb3ehh9g93w44k8g5byqenmd"
     },
     "download": {
       "file": null,

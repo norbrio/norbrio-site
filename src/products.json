@@ -242,7 +242,7 @@
     "features": [
       [
         "Quick BOQ",
-        "One click creates native Revit schedules for the MEP elements in the project. Quick BOQ uses metric units."
+        "One click creates native Revit schedules for pipes, ducts, fittings and equipment. The result names the elements that need a separate module. Quick BOQ uses metric units."
       ],
       [
         "Quantities by module",
@@ -302,7 +302,7 @@
     "guide": [
       [
         "Install",
-        "Close Revit, run the installer and accept the licence agreement. Norbrio BOQ works with Revit 2023 and 2027."
+        "Close Revit, run the installer and accept the licence agreement. Norbrio BOQ works with Revit 2023 and 2027. Revit may show \"Unsigned Add-In\" at the first start. Choose \"Always Load\"."
       ],
       [
         "Start with a copy",

@@ -676,7 +676,7 @@ def check_release_dates(paths):
                 raise SystemExit(f"Release blocked: replace {marker.decode()} in {path.relative_to(ROOT)}")
 
 
-SELLER_PAGES = {"terms.html", "refund.html", "eula.html", "privacy.html", "security.html", "legal-notice.html"}
+SELLER_PAGES = {"terms.html", "refund.html", "eula.html", "boq-eula.html", "privacy.html", "security.html", "legal-notice.html"}
 FIELD = re.compile(r"@[A-Z][A-Z0-9_]*@|\{[A-Z][A-Z0-9_]*\}")
 
 
@@ -771,6 +771,14 @@ def main():
         shutil.copytree(SRC / "img", DIST / "img")
     if (SRC / "downloads").exists():
         shutil.copytree(SRC / "downloads", DIST / "downloads")
+    # Files of a product that is not on sale stay out of the site; its preview shows the screenshots only.
+    for p in PRODUCTS:
+        if not p.get("sales_open"):
+            closed = [(p.get("download") or {}).get("file")]
+            if not p.get("preview"):
+                closed += [file for file, _ in p.get("screenshots", [])]
+            for file in filter(None, closed):
+                (DIST / file).unlink(missing_ok=True)
     (DIST / "index.html").write_text(index_page(), encoding="utf-8")
     for p in LIVE:
         (DIST / f"{p['id']}.html").write_text(product_page(p), encoding="utf-8")

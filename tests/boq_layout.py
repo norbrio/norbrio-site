@@ -67,11 +67,15 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
             page = browser.new_page(viewport={"width": width, "height": 900})
             page.route("**/*", offline)
             page.goto(url + "boq.html", wait_until="networkidle")
+            for image in page.locator(".shots img").all():
+                image.scroll_into_view_if_needed()
+                page.wait_for_function("e => e.complete && e.naturalWidth > 0", arg=image.element_handle())
+            page.evaluate("scrollTo(0, 0)")
             check(page, width, name)
             buttons = page.locator("#pricing button")
             if name == "preview":
                 assert buttons.count() == 3 and page.locator("#pricing button:disabled").count() == 3
-                assert page.locator(".pending").count() == 6
+                assert page.locator(".pending").count() + page.locator(".shots img").count() == 6
             else:
                 for button in buttons.all():
                     button.click()

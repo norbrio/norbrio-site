@@ -61,16 +61,17 @@ def main():
         committed = json.loads(data.read_text(encoding="utf-8"))
         if not next(i for i in committed if i["id"] == "boq")["sales_open"]:
             build(root)
-            assert not (dist / "boq.html").exists()
+            assert not (dist / "boq.html").exists() and not [p for p in dist.rglob("*") if re.search(r"boq-(?!eula)", p.name, re.I)]
             assert "/boq.html<" not in (dist / "sitemap.xml").read_text() and 'href="boq.html"' not in (dist / "index.html").read_text()
             normal = {p.relative_to(dist): p.read_bytes() for p in dist.rglob("*") if p.is_file()}
             build(root, BOQ_PREVIEW="1")
             preview = {p.relative_to(dist): p.read_bytes() for p in dist.rglob("*") if p.is_file()}
             page = preview.pop(Path("boq.html")).decode()
-            assert preview == normal, "the preview changes another file"
+            shots = {Path(file) for file, _ in next(i for i in committed if i["id"] == "boq")["screenshots"]}
+            assert {k: v for k, v in preview.items() if k not in shots} == normal, "the preview changes another file"
             assert "noindex" in page and "Review only" in page and page.count("disabled>") == 3
             assert not any(x in page for x in ("data-price", "paddle.js", ".msi", "download>"))
-            print("Closed: no page by default; the preview adds boq.html only")
+            print("Closed: no page by default; the preview adds boq.html and its screenshots only")
 
         products, p = fixture(root)
         save()

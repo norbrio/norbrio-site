@@ -192,12 +192,162 @@
     "id": "boq",
     "name": "Norbrio BOQ",
     "category": "Bill of Quantities",
-    "status": "coming_soon",
+    "status": "available",
     "card_only": true,
     "accent": "#252729",
     "icon": "list",
     "tagline": "Prepare a bill of quantities for your project. Leave your e-mail to hear when it is available.",
     "cta": "Get notified",
-    "ai": "Planned: ask your own AI assistant about your quantities"
+    "ai": "Planned: ask your own AI assistant about your quantities",
+    "platform": "Revit",
+    "sales_open": true,
+    "page_title": "Norbrio BOQ for Revit | Norbrio",
+    "host": "Autodesk Revit",
+    "requirements": "Autodesk Revit 2023 and 2027 on Windows",
+    "tested_versions": [
+      2023,
+      2027
+    ],
+    "version": "0.23.0",
+    "changelog": [
+      [
+        "0.23.0",
+        "2026-12-31",
+        "First release."
+      ]
+    ],
+    "lead": "Bill of quantities from the MEP elements in your Revit model.",
+    "ai_short": "Optional: connect your own AI app",
+    "price_month": 26,
+    "price_year_first": 190,
+    "price_year": 260,
+    "trial_days": 3,
+    "trial_detail": "with all features. No card required.",
+    "licence": "One named user on one computer",
+    "refund": "15-day money-back guarantee on your first purchase. Renewals excluded.",
+    "notice_title": "Check before you use the quantities.",
+    "notice": "Check quantities, areas and weights before you use them for a tender, an order or an invoice.",
+    "eula": "boq-eula.html",
+    "terms": "terms.html",
+    "paddle": {
+      "monthly": "pri_01mb3e6jy3b9tpfrb2b2ahqepf",
+      "annual": "pri_01mb3eagv7kfq05g1dcn8przw3",
+      "discount": "dsc_01mb3ehh9g93w44k8g5byqenmd"
+    },
+    "download": {
+      "file": "downloads/Norbrio-BOQ-0.23.0.msi",
+      "size_kb": 1704,
+      "sha256": "8c27afa6027ae7d3f11320563685b25181747985ba6939b50bd3988813b9026f"
+    },
+    "features": [
+      [
+        "Quick BOQ",
+        "One click creates native Revit schedules for pipes, ducts, fittings and equipment. The result names the elements that need a separate module. Quick BOQ uses metric units."
+      ],
+      [
+        "Quantities by module",
+        "Pieces, length, area, weight and volume inside pipes, where they apply to the element. Metric or imperial."
+      ],
+      [
+        "Revit schedules and Excel",
+        "Keep the results as schedules in the project, or export them to Excel."
+      ],
+      [
+        "Preview before you run",
+        "See totals, rows, excluded elements and warnings before anything is written to the model."
+      ],
+      [
+        "Your sheet thickness table",
+        "Enter, paste or import your own table. Duct weight is calculated from your values."
+      ],
+      [
+        "Clear about gaps",
+        "A missing value is shown as \"Not calculated\", not as zero."
+      ]
+    ],
+    "modules": [
+      "Pipes",
+      "Pipe fittings",
+      "Valves and accessories",
+      "Flex pipes",
+      "Pipe insulation",
+      "Ducts",
+      "Duct fittings",
+      "Flex ducts",
+      "Duct accessories",
+      "Duct insulation",
+      "Duct lining",
+      "Air terminals",
+      "Mechanical equipment",
+      "Plumbing fixtures",
+      "Plumbing equipment",
+      "Sprinklers",
+      "Fabrication ductwork",
+      "Fabrication pipework",
+      "Fabrication hangers"
+    ],
+    "notes": [
+      [
+        "Weights need your input",
+        "Duct weights need a sheet thickness table that you enter. Norbrio BOQ supplies no thickness values. Where Revit has no density for a material, you enter it."
+      ],
+      [
+        "Limits",
+        "Elements of linked models are not included in Revit schedules. The areas of some duct fittings are estimated and marked as estimated."
+      ]
+    ],
+    "safety_title": "Optional AI link",
+    "safety": "Connect your own AI app and ask about the quantities in the open project. The link is off each time Revit starts and cannot change the model. The app may send project data to the AI service you choose.",
+    "privacy": "Norbrio BOQ calculates quantities on your computer and does not send your model to us. Activation and automatic licence renewal use an online service.",
+    "guide": [
+      [
+        "Install",
+        "Close Revit, run the installer and accept the licence agreement. Norbrio BOQ works with Revit 2023 and 2027. Revit may show \"Unsigned Add-In\" at the first start. Choose \"Always Load\"."
+      ],
+      [
+        "Start with a copy",
+        "Open a copy of your project. The 3-day free trial starts with the first use, once per computer."
+      ],
+      [
+        "Run a takeoff",
+        "Use Quick BOQ for a first set of schedules, or open a module, check the preview and then run it."
+      ],
+      [
+        "Activate your licence",
+        "After buying, copy the machine code from the License window, enter it with your order number and checkout e-mail at license.norbrio.eu/activate, then paste the key into the License window."
+      ]
+    ],
+    "screenshots": [
+      [
+        "img/boq-ribbon.jpg",
+        "Norbrio BOQ on the Revit ribbon"
+      ],
+      [
+        "img/boq-quick.jpg",
+        "Quick BOQ result"
+      ],
+      [
+        "img/boq-ducts.jpg",
+        "Ducts module with preview"
+      ],
+      [
+        "img/boq-schedule.jpg",
+        "Quantities in a Revit schedule"
+      ],
+      [
+        "img/boq-excel.jpg",
+        "Excel export"
+      ],
+      [
+        "img/boq-ai.jpg",
+        "Optional AI link"
+      ]
+    ],
+    "summary": "Norbrio BOQ measures the MEP elements in your model and prepares the quantity lists as Revit schedules or Excel files.",
+    "points": [
+      "Quantities for ducts, pipes, fittings, valves and equipment",
+      "Revit schedules and Excel export",
+      "Optional: ask your own AI app about your quantities"
+    ]
   }
 ]

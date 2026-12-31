@@ -35,6 +35,8 @@ with tempfile.TemporaryDirectory() as temp:
     (src / "site.json").write_text(json.dumps(site))
     products = json.loads(Path("src/products.json").read_text(encoding="utf-8"))
     p = next(item for item in products if item["id"] == "loadbrio")
+    # This fixture has no Norbrio BOQ files, and boq_gate.py tests that product. Keep it closed here.
+    next(item for item in products if item["id"] == "boq").update(status="coming_soon", sales_open=False)
     dist = root / "dist"
     p.update(status="coming_soon", sales_open=False)
     run()

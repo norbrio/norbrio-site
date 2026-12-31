@@ -13,12 +13,12 @@ ROOT = pathlib.Path(__file__).parent
 SRC, DIST = ROOT / "src", ROOT / "dist"
 SITE = json.loads((SRC / "site.json").read_text(encoding="utf-8"))
 PRODUCTS = json.loads((SRC / "products.json").read_text(encoding="utf-8"))
-LOAD = next(p for p in PRODUCTS if p["id"] == "loadbrio")
-PREVIEW = os.environ.get("LOADBRIO_PREVIEW") == "1"
-RELEASE = LOAD.get("sales_open") and not PREVIEW
-if PREVIEW:
-    LOAD = dict(LOAD, status="coming_soon", sales_open=False, preview=True)
-    PRODUCTS = [LOAD if p["id"] == "loadbrio" else p for p in PRODUCTS]
+# LOADBRIO_PREVIEW=1 or BOQ_PREVIEW=1 builds that sales page closed ("Review only", noindex, no checkout).
+PRODUCTS = [dict(p, status="coming_soon", sales_open=False, preview=True, card_only=False)
+            if os.environ.get(p["id"].upper() + "_PREVIEW") == "1" and p["id"] in ("loadbrio", "boq") else p
+            for p in PRODUCTS]
+LOAD, BOQ = (next(p for p in PRODUCTS if p["id"] == key) for key in ("loadbrio", "boq"))
+RELEASE, BOQ_OPEN = LOAD.get("sales_open"), BOQ.get("sales_open")
 LIVE = [p for p in PRODUCTS if p.get("status") in ("available", "beta")]
 SOON = [p for p in PRODUCTS if p.get("status") == "coming_soon"]
 SOON_PAGES = [p for p in SOON if not p.get("card_only")]  # card_only: homepage card, no product page
@@ -43,7 +43,15 @@ def status_pill(p, eta=True):
     return '<span class="pill live">Available</span>'
 
 def teaser_card(p):
-    """Homepage card for an announced product without its own page. Opens the launch notice form."""
+    """Homepage card for an announced product without its own page. Opens the launch notice form.
+    Once the sale is open it links to the product page."""
+    if p.get("sales_open"):
+        return f'''<a class="pcard" href="{E(p['id'])}.html">
+      <div class="pcard-top">{icon(p)}<div><h3>{E(p['name'])}</h3><span class="chip">{E(p['platform'])} &#183; {E(p['category'])}</span></div>{status_pill(p)}</div>
+      <p>{E(p['lead'])}</p>
+      <p class="ai"><b>AI</b>{E(p['ai_short'])}</p>
+      <p style="font-size:15px">{E(p['notice'])}</p>
+      <div class="pcard-foot"><span class="card-price">from <b>{euro(p['price_month'])}</b>/month</span><span class="card-cta">View plans &rarr;</span></div></a>'''
     return f'''<a class="pcard" href="notify.html?product={E(p['id'])}">
       <div class="pcard-top">{icon(p)}<div><h3>{E(p['name'])}</h3><span class="chip">{E(p['category'])}</span></div>{status_pill(p, eta=False)}</div>
       <p>{E(p['tagline'])}</p>
@@ -60,7 +68,8 @@ def seller():
     return f"{s['owner']}, self-employed (autónomo), tax ID (NIE) {s['nie']}, {s['address']}"
 
 availability = '' if RELEASE else ', coming soon'
-PRODUCTS_MENU = f'''<div class="dd"><button type="button" aria-expanded="false" aria-controls="products-menu">Products<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="dd-menu" id="products-menu"><a href="cadcleaner.html"><span class="mi"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 25l9-9m-2-2l9-9M12 18l-6 7h9l4-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>CadCleaner</b><small>For Revit</small></span></a><a href="loadbrio.html"><span class="mi"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M14 6a3 3 0 0 1 6 0v12a6 6 0 1 1-6 0z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M17 12v9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span><b>Loadbrio</b><small>For AutoCAD{availability}</small></span></a><a href="index.html#products"><span class="mi"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 9h2M7 16h2M7 23h2M13 9h12M13 16h12M13 23h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span><b>Norbrio BOQ</b><small>Coming soon</small></span></a></div></div>'''
+boq_link, boq_note = ("boq.html", "For Revit") if BOQ_OPEN else ("index.html#products", "Coming soon")
+PRODUCTS_MENU = f'''<div class="dd"><button type="button" aria-expanded="false" aria-controls="products-menu">Products<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="dd-menu" id="products-menu"><a href="cadcleaner.html"><span class="mi"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 25l9-9m-2-2l9-9M12 18l-6 7h9l4-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>CadCleaner</b><small>For Revit</small></span></a><a href="loadbrio.html"><span class="mi"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M14 6a3 3 0 0 1 6 0v12a6 6 0 1 1-6 0z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M17 12v9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span><b>Loadbrio</b><small>For AutoCAD{availability}</small></span></a><a href="{boq_link}"><span class="mi"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 9h2M7 16h2M7 23h2M13 9h12M13 16h12M13 23h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span><b>Norbrio BOQ</b><small>{boq_note}</small></span></a></div></div>'''
 
 
 LOCKUP = '<svg class="lockup" viewBox="0 0 1250 296" aria-hidden="true"><g transform="translate(-585 -306)"><path fill="currentColor" d="M593 406L651 375L706 412V346L766 316V594H706V474L653 440V594H593Z"/><path fill="none" stroke="#BBA27B" stroke-width="13" d="M764 317L955 430M904.5 346V594"/></g><g transform="translate(118 -742) scale(.95 1.35)"><path fill="none" stroke="currentColor" stroke-width="12" stroke-linejoin="miter" d="M495.5 682a40 25.5 0 1 0 80 0a40 25.5 0 1 0-80 0M636 656.5H696C716 656.5 716 682.5 696 682.5H641M666 683L708 711M779.5 656.5H835C852 656.5 852 680.5 835 680.5H779.5M835 680.5C855 680.5 855 706.5 835 706.5H779.5V652M907 656.5H967C987 656.5 987 682.5 967 682.5H912M937 683L979 711M1043 652V711M1100.5 682a40 25.5 0 1 0 80 0a40 25.5 0 1 0-80 0"/><path fill="currentColor" d="M355 711V652H366L431 703V652H440V711H429L364 660V711Z"/></g></svg>'
@@ -129,7 +138,9 @@ def buy_button(p, plan):
         return f'<button type="button" class="btn primary" disabled>Buy {plan}</button>'
     pid = p.get("paddle", {}).get(plan)
     if SITE.get("paddle_token") and pid and p.get("sales_open"):
-        return f'<button class="btn primary buy" type="button" data-price="{pid}">Buy {plan}</button>'
+        discount = p["paddle"].get("discount") if plan == "annual" else None
+        extra = f' data-discount="{discount}"' if discount else ""
+        return f'<button class="btn primary buy" type="button" data-price="{pid}"{extra}>Buy {plan}</button>'
     return '<span class="btn soon" aria-disabled="true">Coming soon</span>'
 
 def legal_link(p, key, label):
@@ -137,6 +148,16 @@ def legal_link(p, key, label):
     if p.get("preview") and not (SRC / "legal" / path).is_file():
         return f'<span aria-disabled="true" data-target="{E(path)}">{label} (pending)</span>'
     return f'<a href="{E(path)}">{label}</a>'
+
+
+def annual_plan(p):
+    """Annual plan with an introductory first year. Both prices have the same size and colour."""
+    first, later = euro(p["price_year_first"]), euro(p["price_year"])
+    return f'''<div class="plan best"><span class="tag">Introductory price</span><h3>Annual</h3>
+      <div class="two-prices"><div class="price">{first} <small>first year</small></div><div class="price">{later} <small>per year after</small></div></div>
+      <p class="terms"><strong>{first} for the first year, then {later} per year.</strong> The introductory price is for your first purchase.</p>
+      <ul><li>{E(p['licence'])}</li><li>All updates while subscribed</li><li>Renews every year at {later}. Manage or cancel in <a href="{ACCOUNT_URL}">My account</a>.</li></ul>
+      {buy_button(p, "annual")}</div>'''
 
 
 def plans(p):
@@ -149,13 +170,14 @@ def plans(p):
     savings = p["price_month"] * 12 - p["price_year"]
     amount = f'<p>Save {euro(savings)} a year</p>' if p.get("notice") else ""
     save = round(100 - p["price_year"] / (p["price_month"] * 12) * 100)
+    annual = annual_plan(p) if p.get("price_year_first") else f'''<div class="plan best"><span class="tag">Save {save}%</span><h3>Annual</h3><div class="price">{euro(p['price_year'])} <small>/ year</small></div>{amount}
+      <ul><li>{E(p['licence'])}</li><li>All updates while subscribed</li>{transfer}<li>Renews every year. Manage or cancel in <a href="{ACCOUNT_URL}">My account</a>.</li></ul>
+      {buy_button(p, "annual")}</div>'''
     return f'''{extra}<div class="plans">
     <div class="plan"><h3>Monthly</h3><div class="price">{euro(p['price_month'])} <small>/ month</small></div>
       <ul><li>{E(p['licence'])}</li><li>All updates while subscribed</li><li>Renews every month. Manage or cancel in <a href="{ACCOUNT_URL}">My account</a>.</li></ul>
       {buy_button(p, "monthly")}</div>
-    <div class="plan best"><span class="tag">Save {save}%</span><h3>Annual</h3><div class="price">{euro(p['price_year'])} <small>/ year</small></div>{amount}
-      <ul><li>{E(p['licence'])}</li><li>All updates while subscribed</li>{transfer}<li>Renews every year. Manage or cancel in <a href="{ACCOUNT_URL}">My account</a>.</li></ul>
-      {buy_button(p, "annual")}</div>
+    {annual}
   </div>
   <p class="renew-note small"><strong>How renewal works:</strong> Your subscription renews automatically until you cancel. To cancel, open <a href="{ACCOUNT_URL}">My account</a> and choose <strong>Manage subscription</strong>, or use the link in your Paddle receipt. You keep access until the end of the period already paid. The new key is picked up by the add-in on its own.</p>
   <p class="muted small">{p['trial_days']}-day free trial. Prices in euros, including VAT for customers in the EU; for other countries the checkout shows any sales tax that applies. Payments are processed by Paddle.com, our online reseller and Merchant of Record. By buying you accept the {legal_link(p, 'terms', 'Terms of Sale')} and the {legal_link(p, 'eula', 'End User Licence Agreement')}. {E(p['refund'])}{refund_link_intro} <a href="refund.html">Refund Policy</a>.</p>'''
@@ -180,6 +202,10 @@ def checkout_script(p):
     tok = SITE.get("paddle_token")
     if not tok or not p.get("sales_open"):
         return ""
+    # With an introductory price the annual button passes the discount; visitors cannot remove it or add another code.
+    intro = p.get("price_year_first")
+    discount = "\n      discountId: b.dataset.discount || null," if intro else ""
+    fixed = ", showAddDiscounts: false, allowDiscountRemoval: false" if intro else ""
     return f'''<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
 <script>
 Paddle.Initialize({{ token: "{tok}", eventCallback: function (e) {{
@@ -191,8 +217,8 @@ Paddle.Initialize({{ token: "{tok}", eventCallback: function (e) {{
 document.querySelectorAll("button.buy").forEach(function (b) {{
   b.addEventListener("click", function () {{
     Paddle.Checkout.open({{
-      items: [{{ priceId: b.dataset.price, quantity: 1 }}],
-      settings: {{ displayMode: "overlay", theme: "light", locale: "en", allowLogout: true }}
+      items: [{{ priceId: b.dataset.price, quantity: 1 }}],{discount}
+      settings: {{ displayMode: "overlay", theme: "light", locale: "en", allowLogout: true{fixed} }}
     }});
   }});
 }});
@@ -245,7 +271,10 @@ def guide_block(p):
           </script>
           <h2 id="guide">Getting started</h2><ol class="guide">{steps}</ol>
         </section>"""
-    shots = "".join(f'<figure><a href="{E(f)}" target="_blank" rel="noopener"><img src="{E(f)}" alt="{E(c)}" loading="lazy"></a><figcaption>{E(c)}</figcaption></figure>'
+    def pending(f):
+        return p.get("preview") and not (SRC / f).is_file()
+    shots = "".join(f'<figure class="pending"><div>Screenshot to follow</div><figcaption>{E(c)}</figcaption></figure>' if pending(f) else
+                    f'<figure><a href="{E(f)}" target="_blank" rel="noopener"><img src="{E(f)}" alt="{E(c)}" loading="lazy"></a><figcaption>{E(c)}</figcaption></figure>'
                     for f, c in (p.get("screenshots") or []))
     gallery = f'<h2 id="screenshots">Screenshots</h2><div class="shots">{shots}</div>' if shots else ""
     return f'{gallery}<h2 id="guide">Getting started</h2><ol class="guide">{steps}</ol>'
@@ -263,6 +292,36 @@ SALES_STYLE = """<style>
 </style>"""
 
 
+INTRO_STYLE = """<style>
+.buy-card button:disabled{opacity:.68;cursor:not-allowed}
+.two-prices{display:flex;flex-wrap:wrap;gap:4px 22px}
+.two-prices .price small{display:block;font-size:15px;color:var(--ink);line-height:1.4}
+.buy-card .terms{font-size:15px;line-height:1.5;margin:10px 0 0}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:22px 36px}
+.workflow .features p{margin:0}
+.workflow .modules{list-style:none;padding:0;margin:0 0 28px}
+.workflow .modules+h3~h3{margin-top:24px}
+.workflow section>p{margin:0}
+.workflow .pp-h2{margin-bottom:18px}
+#guide{margin-top:56px}
+.safe{margin-top:0}
+.modules{display:flex;flex-wrap:wrap;gap:10px}
+.workflow .modules li{margin:0;border:1px solid var(--line-2);border-radius:999px;padding:6px 14px;font-size:15px}
+.pending>div{display:grid;place-items:center;aspect-ratio:16/8;border:2px dashed var(--line-2);border-radius:10px;color:var(--muted)}
+</style>"""
+
+
+def feature_panel(p):
+    """Features and modules beside the price card (products with a module list)."""
+    if not p.get("modules"):
+        return ""
+    features = "".join(f"<article><h3>{E(title)}</h3><p>{E(text)}</p></article>" for title, text in p["features"])
+    modules = "".join(f"<li>{E(m)}</li>" for m in p["modules"])
+    notes = "".join(f"<h3>{E(title)}</h3><p>{E(text)}</p>" for title, text in p["notes"])
+    return f'''<div class="workflow"><section id="features"><h2 class="pp-h2">What it does</h2><div class="features">{features}</div></section>
+<section><h2 class="pp-h2">{len(p["modules"])} takeoff modules</h2><ul class="modules">{modules}</ul>{notes}</section></div>'''
+
+
 def product_details(p):
     if p.get("install"):
         points = "".join(f"<li>{E(v)}</li>" for v in p["points"])
@@ -272,28 +331,36 @@ def product_details(p):
 <h2 class="pp-h2">What it does{confirm}</h2><ul>{points}</ul><p>{E(p["ai"])}</p>
 <a href="professional-use.html">Professional Use Notice</a></section>
 <section><h2 class="pp-h2">Installation</h2><ol>{steps}</ol>
-<p>{legal_link(p, "eula", "Loadbrio EULA")} · {legal_link(p, "terms", "Loadbrio Terms")} · <a href="privacy.html">Privacy</a> · <a href="contact.html">Contact support</a></p></section></div>'''
+<p>{legal_link(p, "eula", p["name"] + " EULA")} · {legal_link(p, "terms", p["name"] + " Terms")} · <a href="privacy.html">Privacy</a> · <a href="contact.html">Contact support</a></p></section></div>'''
     features = "".join(
         f"<article><h3>{E(title)}</h3><p>{E(detail)}</p></article>"
         for title, detail in p["features"]
-    ) + f'<p>{E(p["limits"])}</p>'
+    )
+    if not p.get("modules"):
+        features += f'<p>{E(p["limits"])}</p>'
     log = "".join(
         f"<h3>{E(v)} · {E(date)}</h3><p>{E(note)}</p>"
         for v, date, note in p["changelog"]
     )
-    return f'''<section class="pp-sec alt" id="features"><div class="wrap"><h2 class="pp-h2">What it does</h2>{features}
-<div class="safe"><div><h3>{E(p["safety_title"])}</h3><p>{E(p["safety"])}</p></div><div><h3>Model data and licensing</h3><p>{E(p["privacy"])} See our <a href="privacy.html">Privacy Policy</a>.</p></div></div></div></section><section class="pp-sec"><div class="wrap">{guide_block(p)}</div></section><section class="pp-sec alt" id="changes"><div class="wrap"><h2 class="pp-h2">Release notes</h2>{log}<a href="contact.html">Contact support</a></div></section>'''
+    if p.get("preview") and not log:
+        log = "<p>Release notes (pending)</p>"
+    links = (f' · {legal_link(p, "eula", p["name"] + " EULA")} · <a href="{E(p["terms"])}">Terms of Sale</a> · <a href="refund.html">Refund Policy</a>'
+             ' · <a href="privacy.html">Privacy Policy</a> · <a href="professional-use.html">Professional Use Notice</a>') if p.get("modules") else ""
+    opening = ('<section class="pp-sec alt"><div class="wrap">' if p.get("modules") else
+               f'<section class="pp-sec alt" id="features"><div class="wrap"><h2 class="pp-h2">What it does</h2>{features}')
+    return f'''{opening}
+<div class="safe"{' id="ai"' if p.get("ai_short") else ""}><div><h3>{E(p["safety_title"])}</h3><p>{E(p["safety"])}</p></div><div><h3>Model data and licensing</h3><p>{E(p["privacy"])} See our <a href="privacy.html">Privacy Policy</a>.</p></div></div></div></section><section class="pp-sec"><div class="wrap">{guide_block(p)}</div></section><section class="pp-sec alt" id="changes"><div class="wrap"><h2 class="pp-h2">Release notes</h2>{log}<a href="contact.html">Contact support</a>{links}</div></section>'''
 
 
 def product_page(p):
     review = p.get("preview", False)
-    lead = p.get("lead", p["summary"])
+    lead = p.get("lead") or p["summary"]
     details = product_details(p)
     compact = bool(p.get("install"))
     version = "Review only" if review else "v" + p["version"]
     if p.get("notice"):
         versions = ", ".join(map(str, p["tested_versions"])) or "TBD, only as tested"
-        requirements = f'Windows and {p["host"]}. Versions: {versions}'
+        requirements = p.get("requirements") or f'Windows and {p["host"]}. Versions: {versions}'
         facts = f'<li><b>{E(p["licence"])}</b></li><li>{E(p["refund"])}</li>'
     else:
         requirements = p["requirements"]
@@ -328,7 +395,7 @@ def product_page(p):
       </div>
 
       <aside class="buy-card" id="pricing" aria-label="Buy {E(p["name"])}">
-        {plans(p)}{download_block(p)}</aside>{details if compact else ""}
+        {plans(p)}{download_block(p)}</aside>{details if compact else feature_panel(p)}
     </div>
   </div>
 </section>
@@ -336,7 +403,7 @@ def product_page(p):
 
 {"" if compact else details}</main>'''
     return page(p["page_title"], body, lead, checkout_script(p), path=p["id"] + ".html",
-                review=review, styles=SALES_STYLE if compact else "")
+                review=review, styles=SALES_STYLE if compact else SALES_STYLE + INTRO_STYLE if p.get("price_year_first") else "")
 
 
 def soon_page(p):
@@ -362,8 +429,21 @@ def index_page():
                             ("notify.html?product=loadbrio", "Get notified at launch"))
     card_badge = badge if RELEASE else '<span class="pill soon">Coming soon</span>'
     card_price = f'From {euro(load["price_month"])} / month' if RELEASE else "Expected " + E(load["eta"])
-    intro = ("CadCleaner and Loadbrio are available now. Norbrio BOQ is in development."
-             if RELEASE else "CadCleaner is available now. Loadbrio and Norbrio BOQ are in development.")
+    def names(items, end):
+        text = ", ".join(items[:-1]) + (" and " if items[1:] else "") + items[-1]
+        return f"{text} {'are' if items[1:] else 'is'} {end}."
+    order = [p, load, boq]
+    ready = [i["name"] for i in order if i.get("sales_open")]
+    planned = [i["name"] for i in order if not i.get("sales_open")]
+    intro = names(ready, "available now") + (" " + names(planned, "in development") if planned else "")
+    if BOQ_OPEN:
+        boq_range, boq_lead, boq_url, boq_cta = "Bill of quantities in Revit", E(boq["summary"]), "boq.html", "View plans"
+        boq_points = boq["points"]
+    else:
+        boq_range, boq_url, boq_cta = "Bill of Quantities, AI link planned", "notify.html?product=boq", "Get notified at launch"
+        boq_lead = "Norbrio BOQ is in development. It is planned to measure the MEP elements in your model and prepare the quantity lists for your project."
+        boq_points = ["Quantities for ducts, pipes, fittings, valves and equipment", "Revit schedules and Excel export", "Ask your own AI assistant about your quantities"]
+    boq_points = "".join(f"<li>{E(v)}</li>" for v in boq_points)
     load_points = "".join(f"<li>{E(v)}</li>" for v in load["points"])
     body = f'''<main id="main">
 
@@ -383,7 +463,7 @@ def index_page():
           <div class="stage"><div class="window"><ul class="range">
             <li><span class="mi"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 25l9-9m-2-2l9-9M12 18l-6 7h9l4-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>CadCleaner</b><small>CAD files in Revit models</small></span><span class="pill live">Available</span></li>
             <li><span class="mi"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M14 6a3 3 0 0 1 6 0v12a6 6 0 1 1-6 0z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M17 12v9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span><b>Loadbrio</b><small>HVAC loads in AutoCAD{"" if RELEASE else ", AI planned"}</small></span>{badge}</li>
-            <li><span class="mi"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 9h2M7 16h2M7 23h2M13 9h12M13 16h12M13 23h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span><b>Norbrio BOQ</b><small>Bill of Quantities, AI link planned</small></span><span class="pill soon">Coming soon</span></li>
+            <li><span class="mi"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 9h2M7 16h2M7 23h2M13 9h12M13 16h12M13 23h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span><b>Norbrio BOQ</b><small>{boq_range}</small></span>{status_pill(boq)}</li>
             <li><span class="mi"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 7v18M7 16h18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span><b>Your tool</b><small>Made for your team</small></span><span class="pill soon">On request</span></li>
           </ul></div></div>
         </div>
@@ -421,15 +501,15 @@ def index_page():
 
         <div class="slide hero-grid" role="tabpanel" aria-roledescription="slide" aria-label="4 of 4: Norbrio BOQ">
           <div>
-            <p class="eyebrow"><span class="picon" style="--accent:var(--ink)"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 9h2M7 16h2M7 23h2M13 9h12M13 16h12M13 23h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span><b style="color:var(--ink)">Norbrio BOQ</b> for Revit</span><span class="pill soon">Coming soon</span></p>
+            <p class="eyebrow"><span class="picon" style="--accent:var(--ink)"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 9h2M7 16h2M7 23h2M13 9h12M13 16h12M13 23h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span><b style="color:var(--ink)">Norbrio BOQ</b> for Revit</span>{status_pill(boq)}</p>
             <h2 class="display">Bill of quantities from your Revit model.</h2>
-            <p class="lead">Norbrio BOQ is in development. It is planned to measure the MEP elements in your model and prepare the quantity lists for your project.</p>
-            <div class="cta"><a class="btn primary" href="notify.html?product=boq">Get notified at launch</a></div>
+            <p class="lead">{boq_lead}</p>
+            <div class="cta"><a class="btn primary" href="{boq_url}">{boq_cta}</a></div>
           </div>
           <div class="stage">
             <div class="window" style="padding:clamp(20px,4vw,48px)">
-              <h3>Planned features</h3>
-              <ul style="padding:1em;line-height:1.75"><li>Quantities for ducts, pipes, fittings, valves and equipment</li><li>Revit schedules and Excel export</li><li>Ask your own AI assistant about your quantities</li></ul>
+              <h3>{"Features" if BOQ_OPEN else "Planned features"}</h3>
+              <ul style="padding:1em;line-height:1.75">{boq_points}</ul>
             </div>
           </div>
         </div>
@@ -614,20 +694,35 @@ def check_output(root):
                 raise SystemExit(f"Unexpected seller identity in {path.name}")
 
 
-def check_loadbrio(p, src):
+GATES = {
+    "loadbrio": dict(name="Loadbrio", host="AutoCAD", file="Loadbrio", versions=None,
+                     legal={"eula": "loadbrio-eula.html", "terms": "loadbrio-terms.html"}),
+    "boq": dict(name="Norbrio BOQ", host="Revit", file="(?:Norbrio-?)?BOQ", versions=["2023", "2027"],
+                legal={"eula": "boq-eula.html", "terms": "terms.html"}),
+}
+UNFINISHED = re.compile(r"\b(?:TBD|Planned|pending|Review\s+only|to be confirmed|to follow)\b", re.I)
+# Claims that Norbrio BOQ must not make: other versions as a range, standards, certification.
+BOQ_CLAIMS = re.compile(r"2023\s*(?:-|–|—|to)\s*2027|SMACNA|\bcertified\b|\baccura(?:te|cy)\b", re.I)
+
+
+def check_release(p, src):
+    """One release gate per product. The build stops while an open product is incomplete."""
+    gate = GATES[p["id"]]
+
     def require(ok, item):
         if not ok:
-            raise SystemExit("Loadbrio release blocked: " + item)
+            raise SystemExit(f"{gate['name']} release blocked: {item}")
 
     require(bool(p.get("sales_open")) == (p["status"] == "available"), "status and sales_open disagree")
     if not p.get("sales_open"):
         return
     versions = p.get("tested_versions")
     require(isinstance(versions, list) and versions and all(
-        re.fullmatch(r"20\d\d", str(v)) for v in versions), "tested AutoCAD versions")
+        re.fullmatch(r"20\d\d", str(v)) for v in versions)
+        and gate["versions"] in (None, [str(v) for v in versions]), f"tested {gate['host']} versions")
     d = p.get("download") or {}
-    name = d.get("file", "")
-    require(re.fullmatch(r"downloads/Loadbrio-[\w.-]+\.msi", name, re.I)
+    name = d.get("file") or ""
+    require(re.fullmatch(rf"downloads/{gate['file']}-[\w.-]+\.msi", name, re.I)
             and (src / name).is_file(), "MSI file")
     installer = src / name
     require(installer.stat().st_size and d.get("size_kb") == (installer.stat().st_size + 1023) // 1024, "MSI size")
@@ -636,22 +731,33 @@ def check_loadbrio(p, src):
     for plan in ("monthly", "annual"):
         require(re.fullmatch(r"pri_[a-z0-9]{26}", prices.get(plan) or ""), plan + " price")
     require(prices["monthly"] != prices["annual"], "distinct prices")
-    for key in ("eula", "terms"):
-        file = f"loadbrio-{key}.html"
+    for key, file in gate["legal"].items():
         require(p.get(key) == file and (src / "legal" / file).is_file()
                 and (src / "legal" / file).stat().st_size, file)
-    require(p.get("install") and len(p["install"]) == 4, "installation steps")
-    require(p.get("points") and all(v.strip() for v in p["points"]), "features")
     require(p.get("version"), "version")
-    require(p.get("ai") == "Planned: AI assistance", "AI line")
-    rendered = product_page(p).replace("<p>Planned: AI assistance</p>", "", 1)
-    require("coming soon" not in p["page_title"].lower(), "page title")
-    require(not re.search(r"\b(?:TBD|Planned|pending|Review\s+only|to be confirmed)\b",
-                          rendered, re.I), "unfinished page")
+    if p["id"] == "boq":
+        require(re.fullmatch(r"dsc_[a-z0-9]{26}", prices.get("discount") or ""), "discount")
+        require(p.get("requirements") == "Autodesk Revit 2023 and 2027 on Windows", "Revit versions text")
+        require(p.get("changelog") and p["changelog"][0][0] == p["version"], "release notes")
+        for file, _ in p["screenshots"]:
+            require((src / file).is_file(), file)
+        rendered = product_page(p).replace(SALES_STYLE + INTRO_STYLE, "")
+        require("€190 for the first year, then €260 per year." in rendered and "€26 <small>/ month" in rendered, "price text")
+        require(rendered.count(f'data-discount="{prices["discount"]}"') == 1, "discount on the annual button")
+        require(not BOQ_CLAIMS.search(rendered), "claim that is not allowed")
+        require(not UNFINISHED.search(teaser_card(p) + p["summary"] + " ".join(p["points"])), "unfinished card")
+    else:
+        require(p.get("install") and len(p["install"]) == 4, "installation steps")
+        require(p.get("points") and all(v.strip() for v in p["points"]), "features")
+        require(p.get("ai") == "Planned: AI assistance", "AI line")
+        require("coming soon" not in p["page_title"].lower(), "page title")
+        rendered = product_page(p).replace("<p>Planned: AI assistance</p>", "", 1)
+    require(not UNFINISHED.search(rendered), "unfinished page")
 
 
 def main():
-    check_loadbrio(LOAD, SRC)
+    for p in (LOAD, BOQ):
+        check_release(p, SRC)
     check_release_dates(p for p in SRC.rglob("*") if p.suffix.lower() in {".html", ".json", ".css", ".js"} and p.is_file())
     if DIST.exists():
         shutil.rmtree(DIST)
@@ -665,6 +771,14 @@ def main():
         shutil.copytree(SRC / "img", DIST / "img")
     if (SRC / "downloads").exists():
         shutil.copytree(SRC / "downloads", DIST / "downloads")
+    # Files of a product that is not on sale stay out of the site; its preview shows the screenshots only.
+    for p in PRODUCTS:
+        if not p.get("sales_open"):
+            closed = [(p.get("download") or {}).get("file")]
+            if not p.get("preview"):
+                closed += [file for file, _ in p.get("screenshots", [])]
+            for file in filter(None, closed):
+                (DIST / file).unlink(missing_ok=True)
     (DIST / "index.html").write_text(index_page(), encoding="utf-8")
     for p in LIVE:
         (DIST / f"{p['id']}.html").write_text(product_page(p), encoding="utf-8")

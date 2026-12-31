@@ -179,7 +179,7 @@ def plans(p):
       {buy_button(p, "monthly")}</div>
     {annual}
   </div>
-  <p class="renew-note small"><strong>How renewal works:</strong> Your subscription renews automatically until you cancel. To cancel, open <a href="{ACCOUNT_URL}">My account</a> and choose <strong>Manage subscription</strong>, or use the link in your Paddle receipt. You keep access until the end of the period already paid. The new key is picked up by the add-in on its own.</p>
+  <p class="renew-note small"><strong>How renewal works:</strong> Your subscription renews automatically until you cancel. To cancel, open <a href="{ACCOUNT_URL}">My account</a> and choose <strong>Manage subscription</strong>, or use the link in your Paddle receipt. You keep access until the end of the period already paid. The new key is picked up by the add-in on its own. To ask for a refund within 15 days of your first purchase, open <a href="{ACCOUNT_URL}">My account</a> and choose <strong>Request a refund</strong>.</p>
   <p class="muted small">{p['trial_days']}-day free trial. Prices in euros, including VAT for customers in the EU; for other countries the checkout shows any sales tax that applies. Payments are processed by Paddle.com, our online reseller and Merchant of Record. By buying you accept the {legal_link(p, 'terms', 'Terms of Sale')} and the {legal_link(p, 'eula', 'End User Licence Agreement')}. {E(p['refund'])}{refund_link_intro} <a href="refund.html">Refund Policy</a>.</p>'''
 
 def download_block(p):

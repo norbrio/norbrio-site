@@ -596,7 +596,7 @@ def check_release_dates(paths):
                 raise SystemExit(f"Release blocked: replace {marker.decode()} in {path.relative_to(ROOT)}")
 
 
-SELLER_PAGES = {"terms.html", "refund.html", "eula.html", "privacy.html", "security.html", "legal-notice.html"}
+SELLER_PAGES = {"terms.html", "refund.html", "eula.html", "boq-eula.html", "privacy.html", "security.html", "legal-notice.html"}
 FIELD = re.compile(r"@[A-Z][A-Z0-9_]*@|\{[A-Z][A-Z0-9_]*\}")
 
 

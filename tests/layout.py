@@ -11,7 +11,8 @@ for path in dist.rglob("*"):
         bad = re.search(r"one[ -]step|GDPR-compliant|never leave|marketplace|\bkW\b|in preparation|undoes every change|undoable step|(?-i:@[A-Z_]+@)", text, re.I)
         assert not bad, (path, bad.group())
 assert not (dist / "boq.html").exists()
-assert "boq" not in (dist / "sitemap.xml").read_text().lower()
+# The agreement may be public before the product; the sales page may not.
+assert "boq" not in (dist / "sitemap.xml").read_text().lower().replace("/boq-eula.html", "")
 products = json.loads(Path("src/products.json").read_text(encoding="utf-8"))
 load = next(p for p in products if p["id"] == "loadbrio")
 boq = next(p for p in products if p["id"] == "boq")

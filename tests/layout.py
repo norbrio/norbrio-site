@@ -10,11 +10,12 @@ for path in dist.rglob("*"):
         text = path.read_text(encoding="utf-8")
         bad = re.search(r"one[ -]step|GDPR-compliant|never leave|marketplace|\bkW\b|in preparation|undoes every change|undoable step|(?-i:@[A-Z_]+@)", text, re.I)
         assert not bad, (path, bad.group())
-assert not (dist / "boq.html").exists()
-assert "boq" not in (dist / "sitemap.xml").read_text().lower()
 products = json.loads(Path("src/products.json").read_text(encoding="utf-8"))
 load = next(p for p in products if p["id"] == "loadbrio")
 boq = next(p for p in products if p["id"] == "boq")
+boq_open = boq["sales_open"]
+assert (dist / "boq.html").exists() == boq_open
+assert ("/boq.html<" in (dist / "sitemap.xml").read_text()) == boq_open
 
 def box(locator):
     rect = locator.bounding_box()
@@ -93,6 +94,7 @@ def menu(page, width):
         button = focus(page, ".dd button")
     button.press("Enter")
     page.locator("#products-menu").wait_for(state="visible")
+    assert page.locator("#products-menu a[href='loadbrio.html'] small").inner_text() == "For AutoCAD, coming soon"
     page.keyboard.press("Tab")
     assert page.locator("#products-menu a").first.evaluate("e => e === document.activeElement")
     page.keyboard.press("Escape")
@@ -109,10 +111,15 @@ def menu(page, width):
 def home(page, width):
     check_cards(page, width)
     assert page.locator(".pgrid .pcard").count() == 3
-    assert "January 2027" in page.locator("#products").inner_text()
+    load_card = page.locator(".pcard[href='loadbrio.html']")
+    assert load_card.locator(".pill").inner_text() == "Coming soon"
+    assert load_card.locator(".card-price").inner_text() == ""
+    assert load_card.locator(".card-cta").inner_text().startswith("Get notified")
+    assert page.locator(".slide .range li", has_text=load["name"]).locator(".pill").text_content() == "Coming soon"
+    assert page.locator(".slide[aria-label$=': Loadbrio'] .pill").text_content() == "Coming soon"
     card = page.locator(".pcard", has_text=boq["name"])
-    assert card.count() == 1 and boq["tagline"] in card.inner_text()
-    assert card.get_attribute("href") == "notify.html?product=boq"
+    assert card.count() == 1 and boq["lead" if boq_open else "tagline"] in card.inner_text()
+    assert card.get_attribute("href") == ("boq.html" if boq_open else "notify.html?product=boq")
     assert page.locator(".strip b").all_text_contents() == ["MEP", "BIM", "Revit", "AutoCAD", "Code + AI"]
     assert page.locator(".pcard .ai").count() == 2
     menu(page, width)
@@ -128,7 +135,7 @@ def home(page, width):
     focus(page, ".tab").press("End")
     page.wait_for_timeout(700)
     hero = page.locator(".slide.on")
-    assert "Bill of quantities" in hero.inner_text() and "Coming soon" in hero.inner_text()
+    assert "Bill of quantities" in hero.inner_text() and ("Available" if boq_open else "Coming soon") in hero.inner_text()
     page.locator(".tab").last.press("ArrowLeft")
     page.wait_for_timeout(700)
     assert page.evaluate("[...document.querySelectorAll('.tab')].every(t => t.scrollWidth <= t.clientWidth + 1)")
@@ -201,14 +208,19 @@ def contact(page):
 
 def notify(page):
     picks = page.locator("[name=products]")
+    assert page.locator("label", has=page.locator("input[value='loadbrio']")).locator("small").inner_text() == load["category"]
     soon = [p["id"] for p in products if p["status"] == "coming_soon"]
     assert picks.evaluate_all("e => e.map(x => x.value)") == soon
-    assert page.locator("[name=products]:checked").count() == 0
+    # a single remaining product is ticked for the visitor
+    assert page.locator("[name=products]:checked").count() == (1 if len(soon) == 1 else 0)
+    for pick in picks.all():
+        pick.uncheck()
     page.locator("#nt-email").fill("example@example.invalid")
     page.locator("form button").click()
     assert page.locator("fieldset .field-err").is_visible()
-    page.goto(page.url.split("?")[0] + "?product=boq")
-    assert page.locator("[name=products]:checked").evaluate_all("e => e.map(x => x.value)") == ["boq"]
+    wanted = soon[-1]
+    page.goto(page.url.split("?")[0] + "?product=" + wanted)
+    assert page.locator("[name=products]:checked").evaluate_all("e => e.map(x => x.value)") == [wanted]
     seen, status = [], [503]
 
     def api(route):
@@ -265,6 +277,10 @@ if __name__ == "__main__":
                         home(page, width)
                     elif path.stem == "cadcleaner":
                         cad(page, width)
+                    elif path.stem == "loadbrio":
+                        assert page.locator("main .eyebrow .pill").inner_text() == "Coming soon"
+                        assert page.locator("main a[href='notify.html?product=loadbrio']").count() == 1
+                        assert page.locator("button.buy, a[download]").count() == 0
                     elif path.stem == "contact":
                         contact(page)
                     elif path.stem == "notify":

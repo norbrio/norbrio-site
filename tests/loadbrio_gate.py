@@ -38,19 +38,26 @@ with tempfile.TemporaryDirectory() as temp:
     # This fixture has no Norbrio BOQ files, and boq_gate.py tests that product. Keep it closed here.
     next(item for item in products if item["id"] == "boq").update(status="coming_soon", sales_open=False)
     dist = root / "dist"
+    assert not p.get("eta"), "Loadbrio has no approved public sale date"
     p.update(status="coming_soon", sales_open=False)
     run()
     home = (dist / "index.html").read_text(encoding="utf-8")
     notify = 'href="notify.html?product=loadbrio">Get notified at launch</a>'
     plans = 'href="loadbrio.html">View plans</a>'
     assert notify in home and plans not in home
+    page = (dist / "loadbrio.html").read_text(encoding="utf-8")
+    notification_page = (dist / "notify.html").read_text(encoding="utf-8")
+    for html in (home, page, notification_page):
+        assert "January 2027" not in html and "Coming soon · " not in html
+    assert 'class="pill soon">Coming soon</span>' in home and 'class="pill soon">Coming soon</span>' in page
 
     msi = "downloads/Loadbrio-test.msi"
     content = b"fixture only"
     (src / msi).write_bytes(content)
     download = dict(file=msi, size_kb=1, sha256=hashlib.sha256(content).hexdigest())
     prices = dict(monthly="pri_" + "a"*26, annual="pri_" + "b"*26)
-    p.update(status="available", sales_open=True, tested_versions=["2099"], version="test",
+    # Also prove a stale ETA is suppressed after a real release.
+    p.update(status="available", sales_open=True, eta="Fixture release date", tested_versions=["2099"], version="test",
              download=download, paddle=prices, points=["Fixture feature"])
     for key in ("terms", "eula"):
         (src / "legal" / p[key]).write_text("<!-- title: Fixture -->Fixture")

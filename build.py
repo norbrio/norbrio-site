@@ -424,11 +424,12 @@ def index_page():
     catalogue = {item["id"]: item for item in PRODUCTS}
     p, load, boq = (catalogue[key] for key in ("cadcleaner", "loadbrio", "boq"))
     cad_points = "".join(f"<li>{E(v)}</li>" for v in (p["features"][0][0], p["undo"], p["features"][2][0]))
-    badge = '<span class="pill live">Available</span>' if RELEASE else f'<span class="pill soon">{E(load["eta"])}</span>'
+    badge = status_pill(load)
     load_url, load_label = (("loadbrio.html", "View plans") if RELEASE else
                             ("notify.html?product=loadbrio", "Get notified at launch"))
     card_badge = badge if RELEASE else '<span class="pill soon">Coming soon</span>'
-    card_price = f'From {euro(load["price_month"])} / month' if RELEASE else "Expected " + E(load["eta"])
+    card_price = (f'From {euro(load["price_month"])} / month' if RELEASE else
+                  ("Expected " + E(load["eta"]) if load.get("eta") else ""))
     def names(items, end):
         text = ", ".join(items[:-1]) + (" and " if items[1:] else "") + items[-1]
         return f"{text} {'are' if items[1:] else 'is'} {end}."
